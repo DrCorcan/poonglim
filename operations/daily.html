@@ -7,6 +7,12 @@
 <meta http-equiv="Pragma" content="no-cache">
 <title>풍림전자 하루 노선도</title>
 <!--
+  operations/daily.html   v3.27   (2026-12-05)
+  ★v3.27 — 고장 수리 둘 (화면만 · 서버 무변경 · 새 기능 없음)
+             ① 693 — 공유PC 감시 줄 «2026-12-05 8:49:55» (오전 한 자리 시)를 못 읽어 ②③ 이 20분 잠기던 것 → 시를 1~2자리로 읽는다 (erpFresh · erpAfterPress)
+             ①-2 서버(v2.7 배포본)도 같은 고장 — 화면이 감시 줄의 «DONE rc=0» 을 직접 보고 끝남으로 친다 (서버 재배포 없이)
+             ② 12/4 18:17 — [ERP 자료 받고 담기] 기다림 안의 상태 묻기 한 번이 안 돌아와 «받는 중» 에 멈춘 것 → 30초 넘으면 그 한 번을 버리고 10초 뒤 다시 묻는다
+             되돌리기 = daily_v3.26.html (화면 한 곳)
   operations/daily.html   v3.26   (2026-11-17)
   ★v3.26 — 대표님 11/17: «읽는 버튼»을 묶었다 — 한 번 누르면 차례로 끝까지 간다 (서버 무변경 · 화면만)
              [ERP 자료 받고 담기] = ① 다시 받기 → (공유PC 끝날 때까지 기다림) → ② 주문현황 → ③ 출고현황
@@ -413,7 +419,7 @@ button.op[disabled],button.op.pressed[disabled],button.op.read.pressed[disabled]
 <div class="wrap">
   <header class="mast">
     <h1>하루 노선도</h1>
-    <span class="today" style="opacity:.55">v3.26</span>
+    <span class="today" style="opacity:.55">v3.27</span>
     <span class="today" id="today">—</span>
     <div class="tools">
       <button id="btnReload">새로고침</button>
@@ -741,7 +747,7 @@ function erpFresh(r){
   const p = hm2m(opDone.erpRefetch); if(p < 0) return true;              /* 오늘 ① 을 안 눌렀다 */
   if(nowMin() - p >= ERP_GIVEUP_MIN) return true;                       /* 너무 오래 — 풀어 준다 */
   const g = String((r && r["감시"]) || "");
-  const m = g.match(/(\d{4}-\d{2}-\d{2})\s+(\d{2}):(\d{2})/);
+  const m = g.match(/(\d{4}-\d{2}-\d{2})\s+(\d{1,2}):(\d{2})/);   /* ★v3.27 — 오전 « 8:49» 도 (693) */
   if(!m || m[1] !== todayYMD() || !/DONE/.test(g)) return false;
   return ((+m[2])*60 + (+m[3])) >= p;
 }
@@ -1110,17 +1116,20 @@ function chainPaint(b, o){
 const sleep = ms => new Promise(r=>setTimeout(r,ms));
 function erpAfterPress(r){                       /* 감시 줄이 «오늘 · 누른 뒤» 것인가 (DONE 이 아니어도) */
   const p = hm2m(opDone.erpRefetch); if(p < 0) return false;
-  const m = String((r && r["감시"]) || "").match(/(\d{4}-\d{2}-\d{2})\s+(\d{2}):(\d{2})/);
+  const m = String((r && r["감시"]) || "").match(/(\d{4}-\d{2}-\d{2})\s+(\d{1,2}):(\d{2})/);   /* ★v3.27 (693) */
   return !!m && m[1] === todayYMD() && ((+m[2])*60 + (+m[3])) >= p;
 }
 let erpBoxHold = false;                          /* 묶음이 멈췄으면 그 이유를 erpBox 가 덮지 않게 */
 async function erpWaitDone(){                      /* {ok, msg} — 최대 15분 */
   for(let i=0;i<90;i++){
     await sleep(10000);
-    let r; try{ r = await call("erpStatus"); }catch(e){ continue; }
+    let r; try{ r = await Promise.race([call("erpStatus"),                 /* ★v3.27 — 안 돌아오는 호출은 30초 뒤 버린다 (12/4 18:17) */
+                                      sleep(30000).then(()=>{ throw new Error("30초 응답 없음"); })]); }catch(e){ continue; }
     const fresh = erpFresh(r);
-    if(r.상태==="끝남" && fresh) return {ok:true, msg:String(r.한줄||"").split("\n").slice(0,2).join(" · ")};
-    if(r.상태==="멈췄음" && erpAfterPress(r)) return {ok:false, msg:"공유PC 가 멈췄습니다 — "+String(r.한줄||"")};
+    const g0 = String(r["감시"]||"");                                        /* ★v3.27 — 서버(v2.7)가 오전 한 자리 시를 못 읽어 «끝남» 을 안 줄 때 화면이 감시 줄을 직접 본다 (693) */
+    const doneOk = /DONE\s+rc=0(\s|$)/.test(g0), doneBad = /DONE\s+rc=(?!0(\s|$))/.test(g0) || /STOP/.test(g0);
+    if((r.상태==="끝남" || doneOk) && fresh) return {ok:true, msg:String(r.한줄||"").split("\n").slice(0,2).join(" · ")};
+    if((r.상태==="멈췄음" || doneBad) && erpAfterPress(r)) return {ok:false, msg:"공유PC 가 멈췄습니다 — "+String(r.한줄||g0)};
     if(r.상태==="오래됨") return {ok:false, msg:String(r.한줄||"")};
   }
   return {ok:false, msg:"15분이 지나도 공유PC 가 끝내지 않았습니다. 공유PC 의 ERP_watch 가 살아 있는지 봐야 합니다."};
