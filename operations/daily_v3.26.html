@@ -1,0 +1,1310 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<title>풍림전자 하루 노선도</title>
+<!--
+  operations/daily.html   v3.26   (2026-11-17)
+  ★v3.26 — 대표님 11/17: «읽는 버튼»을 묶었다 — 한 번 누르면 차례로 끝까지 간다 (서버 무변경 · 화면만)
+             [ERP 자료 받고 담기] = ① 다시 받기 → (공유PC 끝날 때까지 기다림) → ② 주문현황 → ③ 출고현황
+             [출고 준비] = 되받기 → 미리보기 → 올린 파일 보관   ·   [발주 준비] = 지난 파일 치우기 → 발주 미리보기
+             ★만드는 버튼(출고·발주·입고 파일 만들기 · ERP 업로드 완료 처리)은 그대로 하나씩
+             ★옛 버튼은 각 칸의 «막혔을 때 — 하나씩 누르기» 안에 그대로 있다
+             되돌리기 = daily_v3.25.html (화면 한 곳 · 서버 무변경)
+  operations/daily.html   v3.25   (2026-11-17)
+  ★v3.25 — 대표님 11/17: 직원 물음 답하기를 그만둠 (예약 점검에서 뺌) → 「Claude 에게 물어보기」 를 숨김 (display:none · 스크립트는 그대로)
+             되돌리기 = .ask div 의 style 지우기
+  operations/daily.html   v3.24   (2026-10-13)
+  ★v3.24 — 만드는 버튼(출고·발주·입고 파일 만들기)이 파일을 내면 결과 제목이 「✅ 완료 · 파일을 만들었습니다」
+             + 「다시 누르지 마십시오」 (대표님 2026-10-13 — 「담김 4 건」만 보고 안 만들어진 줄 알고 또 눌렀다 · 10/12 발주 _2)
+             되돌리기 = daily_v3.23.html (화면 한 곳 · 서버 무변경)
+  (아래는 v3.23)
+  operations/daily.html   v3.23   (2026-10-09)
+  ★v3.23 — 앞 일이 끝나기 전에 뒤 버튼이 눌리지 않게 (대표님 2026-10-09)
+             ⇒ ① ERP 자료 받기: «누른 뒤에 끝난 DONE» 을 봐야만 풀린다 (10/8 17:08 ② 가 일찍 눌린 구멍)
+             ⇒ ① 이 도는 동안 ②③ + 출고·발주·입고 버튼도 잠근다 · ① 뒤에는 ②③ 을 해야 출고가 풀린다
+             ⇒ 버튼 하나가 도는 동안 ★모든 버튼이 회색 (60초 다시 그리기가 풀어 버리던 것도 막았다)
+             ⇒ 화면을 새로 열어도 잠금을 다시 본다 · 20분이 지나면 풀어 준다 (사람을 가두지 않는다)
+             되돌리기 = daily_v3.22.html 로 바꾼다 (서버는 안 건드렸다)
+  ★v3.22 — 담김 0 일 때 「★만들지 않고 여기서 끝냅니다」를 뺐다 (대표님 2026-10-06 「직원이 또 헷갈려 할 것」)
+             ⇒ 되받기 · 올린 파일 보관 · 지난 파일 치우기 는 0 이면 「✅ …없었습니다 (정상) → 다음 버튼으로」
+             ⇒ 미리보기 0 은 「만들 파일이 없습니다 · 파일 만들기는 누르지 않습니다 → 다음 버튼은 그대로」
+             ★바꾼 곳 둘(runOp 의 0 한 줄 · ZERO_OK 표) · 서버는 안 건드렸다 · ★되돌리기 = daily_v3.21.html
+
+  operations/daily.html   v3.21   (2026-09-30)
+  ★v3.21 — order 메일 «중계»를 뺐다 — 배너를 없애고 네 역(o01~o04)을 한 역(o00)으로 (대표님 2026-09-30 「메일은 메일 노선도에서만」)
+             ⇒ 직원 일(12:05 · 12:58 · 15:35 에 올린다)만 남기고 메일 노선도 링크를 둔다. 서버는 안 건드렸다
+             ★되돌리기 = daily_v3.20.html
+
+  operations/daily.html   v3.20   (2026-09-30)
+  ★v3.20 — 입고 «대상월» 칸의 흐린 글씨를 «이번 달»로 (미결 536 · 10/1 부터 2026-10 이 보인다)
+             서버는 v2.7 부터 이미 «비우면 이번 달»이다 (23_daily_ops DAY_receipt_). 화면만 고쳤다
+
+  operations/daily.html   v3.19   (2026-09-28)
+  ★v3.19 — 물어보기 안내: 하루 다섯 번(12:00 추가) · 사진·파일은 G드라이브 ▸ 물음_첨부 에 «번호_» 로 (대표님 2026-09-28)
+     되돌리기 = 물어보기 note 두 줄 · scratchpad daily_v3.18.html
+  ★v3.18 — p02(13:25 NY창고 업로드 완료) 위에 «먼저 할 것» 상자 (must · 크고 두껍고 색)
+     사방넷 물류처=엔와이국제물류 조회 → 신규주문 → 주문확인 (송장은 주문확인에서만 입력된다)
+     되돌리기 = must 한 줄 · .must CSS 두 줄 · 그리기 한 줄을 지운다
+  ★v3.17 — ★12:10 사방넷 1차를 없애고 13:00 한 판으로 합쳤다 (대표님 2026-09-28)
+     공유PC 작업 SabangDownload_1235 = Disabled · 워처 v33b (윈세이 12:10 → 13:00)
+     a01(12:10) · a02(12:11) 을 뺐다 · p11 을 12:15 → 13:10 · a04 제목에 윈세이 · o02 주의문
+     되돌리기 = scratchpad daily_v3.16.html
+  ★v3.16 — ★파일 받는 자리를 «G드라이브» 로 통일하고, 빠진 자리를 채웠다 (대표님 2026-09-28)
+     「구글 드라이브 ▸ …」 → ★「G드라이브 ▸ 폴더이름」 (직원 PC 파일 탐색기에서 보이는 그대로)
+       ⇒ 풍림전자_매출관리원장 ▸ 은 뺐다 — ★직원 PC 에서는 공유 폴더가 G드라이브(내 드라이브) «바로 아래»에 바로가기로 보인다
+     p01 「(바탕화면 바로가기로 열립니다)」 를 뺐다 — 직원 PC 에는 없다
+     p11 · p12 · a02 · a04 (발주서) — 직원 PC 에서 여는 길(\\poonglimsever\poonglim)을 덧붙였다
+     ★규칙은 여전히 둘이다 — ①G드라이브 ▸ 폴더  ②공유PC Z: ▸ … (v3.6 규칙의 «구글 드라이브»를 «G드라이브»로 이름만 바꿨다)
+     ★되돌리기 = daily_v3.15.html 로
+  operations/daily.html   v3.15   (2026-09-28)
+  ★v3.15 — p08 출고등록에 ★파일이 «어디 있는지» (대표님 2026-09-28 「어디서 받는지 적혀 있지 않다」)
+     where 한 줄을 더했다 (p09 도 같이) · warn 의 폴더 이름이 ★틀려 있었다 (ERP업로드 → ★ERP출고등록업로드)
+     ★되돌리기 = p08 의 where 한 줄과 warn 한 곳 (daily_v3.14.html 이 그 판이다)
+  operations/daily.html   v3.14   (2026-09-28)
+  ★v3.14 — ★p04 를 «버튼»으로 — 직원은 공유PC 에 안 간다 (대표님 2026-09-28)
+     [송장회신 시작] → 서버(25_order배너 v1.2 · invStart) 가 깃발 둘 → 공유PC SABANG_watch + AIF_watch
+     읽는 버튼(옅은 녹색)으로 둔다 — 송장을 더 올린 뒤 «다시 눌러도 된다». 서버가 요청이 서 있으면 또 안 만든다
+     누르면 2초 뒤 [송장회신 상태 보기] 가 저절로 돈다
+     ★되돌리기 = p04 덩어리 · runOp 의 invStart 한 줄 · DONE_WORD 한 칸 (daily_v3.13.html 이 그 판이다)
+  operations/daily.html   v3.13   (2026-09-28)
+  ★v3.13 — 회신 초안이 «아직 안 켜졌다»를 그대로 적었다 (메일 프로젝트 요청 · 원칙 ⓠ)
+     p04 d 마지막 문장 · p05 d 첫 문장만 바꿨다. 나머지는 v3.12 그대로
+     ★되돌리기 = 두 문장을 v3.12 로 (daily_v3.12.html 이 그 판이다)
+  operations/daily.html   v3.12   (2026-09-27)
+  ★v3.12 — ★order 메일 수주 네 역 + 「order 메일」 배너 (메일 프로젝트 인수 메모 18 · 5-B · 5-C)
+     o01(11:30 자동) · o02(12:05) · o03(12:58) · o04(15:35) — step id 가 orders.html 과 같다 ⇒ 어느 쪽에서 눌러도 같은 기록
+     배너 — 서버 dayGet 의 order 칸(25_order배너.gs)이 있을 때만 보인다. 없으면 숨는다 (화면 먼저 · 원칙 ㊶)
+       ⇒ daySet 응답에는 order 칸이 없다 ⇒ ★그때는 배너를 «그대로 둔다» (지우지 않는다 · B114)
+     ★되돌리기 = o01~o04 네 덩어리 · #orderBan div · paint 의 order 덩어리를 지운다 (daily_v3.11.html 이 그 판이다)
+  operations/daily.html   v3.11   (2026-09-27)
+  ★v3.11 — ★늦은 송장 회신 (대표님 2026-09-27)
+     p05 warn 끝에 「늦게 들어온 송장이 있으면 5번을 한 번 더」 한 줄
+     a15 신설 — 18:00 자동 송장회신 한 번 더 (Claude 예약 작업이 깃발 · 공유PC 17:50 사방넷)
+     ⇒ 다음 날 09:30 점검 ①이 배너에 「어제 18시 자동 송장회신 N건 — 보냈는지 확인」
+     ★되돌리기 = p05 warn 한 줄 · a15 덩어리 하나를 지운다 (daily_v3.10.html 이 그 판이다)
+  operations/daily.html   v3.10   (2026-09-26)
+  ★v3.10 — ★송장회신을 «발주 메일에 [회신]»으로 (order 메일 자동화 프로젝트 인수 메모 16)
+     p04 d 끝에 한 줄 · p05 title·where·d·warn 교체 (id·t·who·person 그대로)
+     ⇒ 초안이 «있어도 없어도» 틀리지 않게 썼다. 초안 기능이 켜지는 날 노선도는 더 안 고친다
+     p07b warn 에 ★「json 에러가 떠도 3분 뒤 F5」 한 줄 (미결 574 · 2026-09-24 실물)
+     ★되돌리기 = 이 세 덩어리를 v3.9 로 (daily_v3.9.html 이 그 판이다)
+  ---- 아래는 v3.9 까지의 기록 ----
+  operations/daily.html   v3.9   (2026-09-24)
+  ★v3.9 — ★저녁 ERP 걸음을 ★35분 당겼다 (미결 571 · 24_주문등록_16시.gs 설치)
+     주문등록 파일 16:42 → ★16:05 · p06 16:45→16:10 · p07 16:50→16:15 · p07b 16:52→16:17
+     · p08 16:55→16:25 · p09 17:00→16:35   ⇒ ★17시 전에 끝난다
+     a10 의 옛 warn(「01번을 손으로 돌리지 마십시오」)은 ★뜻을 잃어 뺐다 — 24번이 폴더와 무관하게 만든다
+     ★되돌리기 = t 값 여섯 개와 a10 의 d·warn 두 줄을 v3.8 로 (daily_v3.8.html 이 그 판이다)
+     a11(15:20) 설명도 ★「한 번 로그인으로 넷을 한꺼번에」로 고쳤다 (2026-09-23 부터의 실물 · 대표님 지적)
+  ★v3.6 — ★자리 이름을 «공유PC» 와 «구글 드라이브»로 또렷하게 갈랐다
+     대표님 (2026-09-23) — 「공유 pc와 구글 드라이브를 정확하게 알도록」
+     ⇒ 그냥 「폴더」라고만 적힌 자리가 여덟 곳 있었다. ★어디인지 알 수 없었다
+     ⇒ 9/22 에 6번 bat 을 잘못 만든 뿌리가 ★바로 이것이었다 (02b B126)
+       「같은 폴더를 본다」가 «같은 PC를 본다»가 아니다
+     ★규칙 — ①구글 드라이브 : 「구글 드라이브 ▸ …」
+              ②회사 서버 = ★공유PC : 「공유PC Z: ▸ …」
+              ★둘뿐이다. ★노선도는 «개인 PC» 를 안 건드린다
+  ★v3.8 — ★「한 것」과 「할 것」을 ★색으로 가른다
+     대표님 (2026-09-23) — 「완료된 것은 녹색으로 버튼을 바꾸면 어때?
+       그러면 두번 누르지 않을 것 같아」 · 「해야할 것과 한 것을 구분하는 것」
+     ⇒ 지금은 ★누르기 «전»과 «뒤»의 버튼이 똑같이 생겼다. 결과글은 스크롤 밖일 수 있다
+     ⇒ ★사람은 반응이 안 보이면 ★또 누른다 (원칙 ⓓ · B114)
+     ★색이 두 가지를 동시에 말한다
+        ★진한 녹색 = 했다 · ★다시 누르면 안 된다   (만드는 버튼 · o.w=true)
+        ★옅은 녹색 = 했다 · 다시 눌러도 된다        (읽는 버튼 · o.w 없음)
+     ⇒ ★무엇이 «무서운 버튼»인지를 설명 없이 알게 된다 (9/28 직원 혼자 보는 날)
+     ★서버 v2.7 이 st.ops 를 같이 준다 ⇒ ★다른 PC 에서도 · ★새로고침해도 녹색이 남는다
+        ⚠️서버가 옛 판이면 ★그 브라우저에서만 남는다. ★화면은 그대로 돈다 (원칙 ㊶)
+     ★그리고 ★끝난 걸음(역)도 ★녹색 줄로 표시한다
+     ★되돌리기 = ⑱ 덩어리와 «★v3.8» 표시가 붙은 줄들을 지운다
+  ★v3.7 — ★「공유PC」가 무엇인지를 거꾸로 적었다 (대표님 2026-09-23)
+     「내 pc는 공유 pc가 아니야. 내 개인 pc 야. ★회사 서버가 공유pc 야」
+     ⇒ v3.6 의 규칙 ①번이 틀렸다. ★공유PC = 회사 서버다
+     ⇒ 그리고 ★노선도의 버튼은 개인 PC 에서 아무것도 돌리지 않는다 —
+       화면 → 웹앱(구글) → 구글 드라이브 깃발 → ★공유PC 가 집어 간다
+  ★v3.5 — ★p04(5_송장회신)에도 «진행 과정»과 «완료»를 보여준다
+     대표님 (2026-09-23) — 「이 자리에도 진행 과정이 표시되고, 완료되면
+       완료되었다고 알려 줄 수 있는가?」
+     ⇒ 지금은 「10분까지는 기다리십시오」뿐이라 ★멈춘 건지 도는 건지 모른다
+     ⇒ 서버 invStatus 가 공유PC 가 남긴 두 자국을 읽는다 (요청 txt · 결과 txt)
+     ⇒ ★결과글의 「대상 N건 → 거래처 M곳」까지 그 자리에 보여준다
+     ★되돌리기 = ⑰ 덩어리와 «★v3.5» 표시가 붙은 줄 넷을 지운다
+  ★v3.4 — ① 의 상태 제목을 «문장»으로 바꿈 (대표님 2026-09-23)
+     「『끝남』이 아니라 『완료 되었습니다.』로. 바로 하단부에 『끝났습니다』가
+       있으니까 중복되면 보기 흉해서」
+     ★서버는 안 건드렸다 — 상태 값(끝남·멈춰음…)은 ★판정에 쓰이므로
+       «그대로 두고» ★보여주는 문구만 화면에서 갈아 끼운다 ⇒ ★재배포 없음
+     ★되돌리기 = ERP_WORD 를 빈 {} 로 두면 예전 문구로 돌아간다 (한 줄)
+  ★v3.3 — ★돌고 있는 동안 «몇 초 지났는지»를 보여준다 (출고·발주·입고)
+     대표님 (2026-09-23) — 「출고와 발주, 입고도 이렇게 하는 것이 좋겠어.
+       진행상황을 보여 주는 것」
+     ★① 과는 «성격이 다르다» — ① 은 공유PC 가 따로 일하고,
+       출고·발주·입고는 ★서버가 그 자리에서 일한다. 물어볼 것이 없다
+       ⇒ 그래서 ★경과 초를 센다. «돌고 있습니다…» 만 있으면 ★멈춘 것처럼 보인다
+     ★시간을 «예고»하지 않는다 — 실측한 값이 없다 (원칙 ⑮).
+       대신 ★«끝나면 무엇이 풀리는지»를 적는다 (원칙 ⓓ)
+     ★되돌리기 = ⑥ 덩어리와 «★v3.3» 표시가 붙은 줄 셋을 지운다
+  ★v3.2 — ★[① ERP 자료 다시 받기] 가 «끝나는 시점»을 화면이 스스로 본다
+     대표님 (2026-09-23) — 「『끝났습니다』라고 표시되어 있으니 마치 이 세션이
+       끝난 것처럼 보여. 바로 2번을 누를 가능성 있음」
+     ⇒ ① 의 결과는 ★「시작했습니다」로 바뀜다 (끝난 것은 «깃발을 떨괴다»만이다)
+     ⇒ ★② ③ 는 회색으로 잠기고, 공유PC 가 다 받으면 ★저절로 풀린다
+     ⇒ ★시간을 세지 않는다. 서버 erpStatus 가 _erp_watch.txt 를 읽는다 (원칙 ㊗)
+     ⇒ ★새로고침해도 잠금이 그대로다. 화면은 아무것도 기억하지 않는다
+     ★되돌리기 = ⑤ 덩어리와 «★v3.2» 표시가 붙은 줄 넷을 지운다 (원칙 ㉑)
+  ★v3.1 — ★[ERP 자료 다시 받기] 를 p07b 첫 자리에 넣었다
+     2026-09-22 — 바탕화면 6번 bat 이 공유PC 의 파일을 「직접」 불러서
+       ★실장님 PC 에서는 검은 창만 번쩍하고 닫혔다. 세 번 겪었다
+     ⇒ 「누르는 자리」와 「일하는 자리」를 갈랐다.
+       화면은 ★깃발만 떨구고, 공유PC 의 ERP_watch 가 1분 안에 집어 간다
+     ⇒ ★PC를 안 탄다. 실장님도 직원도 이 버튼 하나면 된다
+     ⇒ 되돌리기 = ★ops 배열의 첫 줄 하나와 설명 두 줄을 지운다 (서버 v2.2 도 함께)
+  ★v3.0 — ★물어보기를 «맨 아래»로 내리고, 이름을 ★드롭다운으로 바꿨다 (대표님 확정)
+     ① 자리 — 노선도 «아래». 아침에 화면을 열 때 ★물음부터 보이면 시작이 무겁다
+     ② 이름 — ★이실장님 · 이이사님 · 김부장님 세 분.
+        ⇒ 「이실장」「이 실장」「실장님」으로 갈리지 않는다. 사람이 늘면 ★한 줄 더한다
+     ③ 답 — ★물음 바로 아래에 «내 물음 + 답»이 짝으로 뜬다 (서버 v2.1 · 90_물음답 탭)
+     ⇒ 되돌리기 = ★ask 덩어리를 원래 자리(topOut 위)로 옮기고 select 를 input 으로
+  ★v2.9 — ★발주·입고 폴더에 파일이 «영영» 쌓이는 것을 닫았다 (미결 557)
+     p09 첫 자리에 ★[① 지난 파일 치우기] 를 넣었다 — ★먼저 치우고 그다음 만든다
+     ⇒ ★서버 v2.0 의 erpArchive 를 부른다 (재배포 필요)
+     ⇒ 되돌리기 = ★ops 배열의 첫 줄 하나를 지우고 번호를 되돌린다
+  ★v2.8 — ★물어보기 자리를 만들었다 (대표님 요청)
+     묻는 것 → ★풍림_노선도기록 89탭에 한 줄 (Claude 가 읽는다)
+     답하는 것 → ★드라이브 자동화_로그 ▸ _답변.txt (Claude 가 쓴다)
+     ⇒ ★답은 «늦다». 점검이 돌 때(하루 다섯 번 · v3.19) 답한다. 급한 것은 대표님께
+     ⇒ 되돌리기 = ★.ask CSS · .ask div · paint 의 네 줄 · 보내기 핸들러를 지운다
+  ★v2.7 — ④ 가 «회색일 때» 무슨 뜻인지를 ★그 자리에서 말한다
+     2026-09-22 — 대표님이 「③ 을 하면 ④ 가 열리는가?」 하고 물으셨다.
+     ⇒ 「①②③④ 차례로」라고 써 놓고 ④ 가 잠겨 있으면 ★막막하다
+     ⇒ ★대표님이 헷갈리시면 ★실장님과 직원은 반드시 헷갈린다
+  ★v2.6 — ★중복 발주를 막는다 (2026-09-22 에 실제로 날 뻔했다)
+     ① 출고 ★③④ 순서를 바꿨다 — ★먼저 치우고 그다음 만든다
+     ② 「드라이브 폴더를 뒤지지 말고 ★[▶ 파일 열기] 로 여십시오」
+     ③ 「담김이 0이면 ★폴더에 무엇이 있어도 올리지 않습니다」
+     ⇒ ★서버는 한 글자도 안 고쳤다. ★재배포가 필요 없다
+     ⇒ 되돌리기 = ★이 세 자리의 글자를 되돌린다
+  ★v2.5 — 걸음 하나를 더했다 : p07b「ERP 자료를 다시 받아 시트에 넣는다」
+     ⇒ 2026-09-21 「주문 못찾음 108」의 답 (미결 561)
+     ⇒ 되돌리기 = ★STEPS 에서 p07b 덩어리 하나를 지운다
+  ★본체 = 2026-09-16 아티팩트 「풍림전자 하루 노선도」 ★그대로
+  ★바꾼 것 — ① 아티팩트 db → ★웹앱(풍림_노선도기록 시트)   ⇒ 바깥 사람도 체크할 수 있다 (B111)
+              ② 「실장님」 → ★「내부 관리 직원」            ⇒ 두 분이 하신다 (A69-1)
+              ③ ★그 자리에 버튼 — [3]·[9]·출고·발주·입고   ⇒ 빨간 딱지 넷을 닫는다
+  ★sales.html 은 한 글자도 안 건드린다. 되돌리기 = 이 파일을 지운다.
+  ★서버 = sales-dashboard.gs doGet 세 줄 + 23_daily_ops.gs v1.4
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+:root{
+  --ground:#f6f7f9; --surface:#ffffff; --surface-2:#eef0f4;
+  --ink:#1a1d24; --ink-2:#4d5563; --ink-3:#78808f;
+  --line:#dfe3ea; --line-2:#c8cedb;
+  --auto:#4c5a94; --auto-soft:#c3cbe8;
+  --sil:#a8570c;  --sil-bg:#fdf1e3;
+  --ceo:#0d6f86;  --ceo-bg:#e4f3f7;
+  --done:#2e7d55; --done-bg:#e6f4ec;
+  --warn:#b3261e; --warn-bg:#fdecea;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+  --sans:"Noto Sans KR",system-ui,-apple-system,"Malgun Gothic",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);
+  font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+.wrap{max-width:820px;margin:0 auto;padding-inline:18px;padding-block:34px 64px}
+
+.mast{display:flex;align-items:flex-start;gap:14px;flex-wrap:wrap;
+  border-bottom:2px solid var(--ink);padding-bottom:16px}
+.mast h1{font-size:clamp(1.5rem,4.6vw,2.05rem);font-weight:900;letter-spacing:-.02em;margin:0;line-height:1.15}
+.today{margin-left:auto;font-family:var(--mono);font-size:.8rem;color:var(--ink-2);
+  border:1px solid var(--line);background:var(--surface);border-radius:2px;padding:4px 10px;white-space:nowrap}
+.tools{display:flex;gap:6px;flex-wrap:wrap;width:100%;margin-top:4px}
+.tools button{font-family:var(--sans);font-size:.76rem;cursor:pointer;background:var(--surface);
+  border:1px solid var(--line-2);color:var(--ink-2);border-radius:3px;padding:4px 9px}
+.tools button:hover{background:var(--surface-2)}
+
+/* v2.4 — 자동 점검 배너. 되돌리기 = 이 덩어리와 #watch div, paint 의 네 줄을 지운다 */
+.watch{margin-top:16px;border:1px solid var(--line);border-left:4px solid var(--done);
+  border-radius:0 4px 4px 0;background:var(--done-bg);padding:12px 18px;
+  display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.watch.bad{border-left-color:var(--warn);background:var(--warn-bg)}
+.watch .wk{font-family:var(--mono);font-size:.68rem;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--ink-3);white-space:nowrap}
+.watch .wv{font-size:.95rem;font-weight:700;line-height:1.5;margin:0}
+
+/* v2.8 물어보기 — 되돌리기 = 이 덩어리를 지운다 */
+.ask{margin-top:18px;border:1px solid var(--line);border-radius:4px;
+  background:var(--surface);padding:14px 18px}
+.ask h2{margin:0 0 6px;font-size:.95rem;font-weight:800}
+.ask .note{margin:0 0 10px;font-size:.78rem;color:var(--ink-2);line-height:1.55}
+.askrow{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-start}
+.askrow input,.askrow textarea{font-family:var(--sans);font-size:.85rem;padding:6px 9px;
+  border:1px solid var(--line-2);border-radius:3px;background:var(--surface)}
+.askrow select{font-family:var(--sans);font-size:.85rem;padding:6px 9px;
+  border:1px solid var(--line-2);border-radius:3px;background:var(--surface);color:var(--ink)}
+.qa .row{padding:7px 0;border-top:1px solid var(--line)}
+.qa .row:first-child{border-top:0;padding-top:0}
+.qa .qq{margin:0;font-size:.84rem;line-height:1.55}
+.qa .aa{margin:3px 0 0;font-size:.84rem;line-height:1.6;white-space:pre-wrap}
+.qa .wait{color:var(--ink-3)}
+.askrow textarea{flex:1;min-width:230px;resize:vertical;line-height:1.5}
+.askrow button{font-family:var(--sans);font-size:.85rem;cursor:pointer;padding:7px 15px;
+  border:1px solid var(--line-2);border-radius:3px;background:var(--surface-2);color:var(--ink)}
+.askrow button:hover{background:var(--line)}
+.qa{margin-top:12px;border-left:4px solid var(--ceo);background:var(--ceo-bg);
+  border-radius:0 4px 4px 0;padding:10px 14px}
+.qa .wk{font-family:var(--mono);font-size:.68rem;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--ink-3)}
+.qa .wv{white-space:pre-wrap;margin:5px 0 0;font-size:.86rem;line-height:1.6}
+.qa .qq{white-space:pre-wrap}
+.next{margin-top:20px;border:1px solid var(--line);border-left:4px solid var(--warn);
+  border-radius:0 4px 4px 0;background:var(--surface);padding:16px 18px}
+.next .k{font-family:var(--mono);font-size:.68rem;letter-spacing:.13em;text-transform:uppercase;
+  color:var(--ink-3);margin:0 0 5px}
+.next .v{font-size:1.12rem;font-weight:700;margin:0;line-height:1.4}
+.next .d{margin:5px 0 0;font-size:.87rem;color:var(--ink-2)}
+.next.allclear{border-left-color:var(--done)}
+
+.prog{margin-top:16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.bar{flex:1 1 200px;height:8px;border-radius:99px;background:var(--surface-2);overflow:hidden;min-width:160px}
+.bar i{display:block;height:100%;background:var(--done);width:0;transition:width .35s}
+.pct{font-family:var(--mono);font-size:.83rem;font-weight:600;color:var(--ink-2);white-space:nowrap;
+  font-variant-numeric:tabular-nums}
+.savenote{font-size:.78rem;color:var(--ink-3);width:100%;margin:0}
+
+.linebox{margin-top:30px}
+.st{display:grid;grid-template-columns:56px 30px 1fr;align-items:start}
+.st .tm{font-family:var(--mono);font-size:.79rem;font-weight:600;color:var(--ink-3);
+  padding:16px 8px 0 0;text-align:right;font-variant-numeric:tabular-nums}
+.track{position:relative;align-self:stretch;min-height:52px}
+.track::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:6px;
+  transform:translateX(-50%);background:var(--auto-soft)}
+.st.past .track::before{background:var(--auto)}
+.st.firstst .track::before{top:22px}
+.st.lastst .track::before{bottom:calc(100% - 22px)}
+.node{position:absolute;left:50%;top:22px;transform:translate(-50%,-50%);
+  width:15px;height:15px;border-radius:50%;background:var(--ground);
+  border:3px solid var(--auto-soft);z-index:1}
+.st.past .node{border-color:var(--auto);background:var(--auto)}
+.st.person .node{width:19px;height:19px;border-width:4px;border-color:var(--sil);background:var(--ground)}
+.st.person.done .node{background:var(--done);border-color:var(--done)}
+.st.nowhere .node{box-shadow:0 0 0 5px var(--warn-bg);border-color:var(--warn)}
+
+.body{padding:10px 0 14px 14px;min-width:0}
+.ttl{margin:0;font-size:.98rem;font-weight:500;line-height:1.45}
+.st.person .ttl{font-weight:700}
+.st.done .ttl{color:var(--ink-3);text-decoration:line-through;text-decoration-thickness:1px}
+/* ★v3.8 — 끝난 역은 ★녹색 줄. 「지나갔다」가 아니라 ★「내가 했다」는 뜻이다 */
+.st.done .body{border-left:3px solid var(--done);padding-left:11px;background:var(--done-bg)}
+.st.done.person .ttl{color:var(--done)}
+.tag{display:inline-block;font-family:var(--mono);font-size:.63rem;font-weight:600;letter-spacing:.08em;
+  padding:2px 6px;border-radius:2px;margin-right:7px;vertical-align:2px}
+.tag.a{background:var(--surface-2);color:var(--ink-3)}
+.tag.s{background:var(--sil-bg);color:var(--sil)}
+.newly{display:inline-block;font-size:.66rem;font-weight:700;color:var(--done);
+  border:1px solid var(--done);border-radius:2px;padding:1px 7px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.lock{display:inline-block;font-size:.68rem;font-weight:600;color:var(--warn);
+  border:1px solid var(--warn);border-radius:2px;padding:1px 7px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.dsc{margin:5px 0 0;font-size:.84rem;color:var(--ink-2);line-height:1.55}
+.dsc code{font-family:var(--mono);font-size:.87em;background:var(--surface-2);padding:1px 5px;border-radius:2px}
+.wn{margin:6px 0 0;font-size:.82rem;color:var(--warn);border-left:2px solid var(--warn);padding-left:10px;line-height:1.55}
+/* v3.18 — 누르기 «전»에 꼭 해야 하는 것. 크고 두껍고 색 있게 (대표님 2026-09-28) */
+.must{margin:10px 0 4px;font-size:1.05rem;font-weight:800;color:var(--warn);border:2px solid var(--warn);border-radius:4px;padding:10px 12px;line-height:1.6}
+.must small{display:block;margin-top:4px;font-size:.84rem;font-weight:600}
+.where{display:inline-block;margin:7px 0 0;font-size:.79rem;color:#0f766e;background:#f0fdfa;
+  border:1px solid #99f6e4;border-radius:3px;padding:3px 9px;line-height:1.5}
+
+.act{margin-top:9px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+button.do{font-family:var(--sans);font-size:.86rem;font-weight:700;cursor:pointer;
+  border:1.5px solid var(--sil);color:var(--sil);background:var(--surface);
+  border-radius:3px;padding:7px 15px;line-height:1.2}
+button.do:hover{background:var(--sil-bg)}
+button.do[disabled]{opacity:.45;cursor:not-allowed}
+.stamp{font-family:var(--mono);font-size:.81rem;color:var(--done);font-weight:600}
+button.undo{font-family:var(--sans);font-size:.78rem;cursor:pointer;background:none;border:none;
+  color:var(--ink-3);text-decoration:underline;padding:2px 0}
+
+/* ★그 자리의 버튼 */
+.ops{margin-top:10px;border:1.5px solid var(--auto);border-radius:4px;background:var(--surface);padding:11px 12px}
+.ops .ok{font-family:var(--mono);font-size:.66rem;font-weight:600;letter-spacing:.1em;
+  color:var(--auto);margin:0 0 7px}
+.opsbtns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+button.op.chain{font-weight:700;padding-left:14px;padding-right:14px}   /* ★v3.26 */
+details.subops{margin-top:8px;font-size:.85rem;color:var(--ink-3)}
+details.subops summary{cursor:pointer;user-select:none}
+details.subops .opsbtns{margin-top:6px}
+button.op{font-family:var(--sans);font-size:.83rem;font-weight:700;cursor:pointer;border-radius:3px;
+  padding:6px 12px;line-height:1.2;border:1.5px solid var(--auto);background:var(--auto);color:#fff}
+button.op.read{background:var(--surface);color:var(--auto)}
+button.op[disabled]{opacity:.4;cursor:not-allowed}
+/* ★v3.8 — 누른 버튼은 녹색. ★진한 = 다시 누르면 안 된다 · ★옅은 = 다시 눌러도 된다 */
+button.op.pressed{background:var(--done);border-color:var(--done);color:#fff}
+button.op.read.pressed{background:var(--done-bg);border-color:var(--done);color:var(--done)}
+button.op.pressed[disabled]{opacity:.55}
+/* ★v3.23 — 잠긴 버튼은 «눌러도 될 것처럼» 보이면 안 된다. 색을 빼고 회색으로 */
+button.op[disabled],button.op.pressed[disabled],button.op.read.pressed[disabled]{background:#e5e7eb;border-color:#cbd5e1;color:#94a3b8;opacity:1;cursor:not-allowed}
+.ops input[type=text]{font-family:var(--mono);font-size:.82rem;padding:5px 8px;width:96px;
+  border:1px solid var(--line-2);border-radius:3px;background:var(--surface);color:var(--ink)}
+.out{margin-top:9px;font-size:.83rem;border-radius:3px;padding:8px 10px;display:none;
+  white-space:pre-wrap;word-break:break-all;line-height:1.55;font-variant-numeric:tabular-nums}
+.out.ok{display:block;background:var(--done-bg);border:1px solid #bbf0cd;color:#14532d}
+.out.info{display:block;background:#eff4ff;border:1px solid #cfe0ff;color:#1e3a8a}
+.out.bad{display:block;background:var(--warn-bg);border:1px solid #fecaca;color:var(--warn)}
+.out.busy{display:block;background:var(--surface-2);border:1px solid var(--line);color:var(--ink-3)}
+.out .big{font-size:1.02rem;font-weight:800;display:block;margin-bottom:3px}
+.out a{color:inherit;font-weight:800}
+
+.nowbar{display:grid;grid-template-columns:56px 30px 1fr;align-items:center}
+.nowbar .lbl{grid-column:3;font-family:var(--mono);font-size:.68rem;font-weight:600;
+  letter-spacing:.12em;color:var(--warn);padding-left:14px}
+.nowbar .rail{grid-column:2;position:relative;height:100%}
+.nowbar .rail::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);
+  width:26px;height:3px;background:var(--warn)}
+
+.foot{margin-top:44px;border-top:1px solid var(--line);padding-top:18px;
+  font-size:.83rem;color:var(--ink-3);line-height:1.7}
+.foot b{color:var(--ink-2)}
+.caution{border:1px dashed var(--line-2);border-radius:3px;padding:14px 16px;margin:14px 0 0;background:var(--surface)}
+.caution h3{margin:0 0 7px;font-size:.87rem;font-weight:700;color:var(--ink-2)}
+.caution p{margin:0 0 6px;font-size:.84rem;color:var(--ink-2)}
+.caution p:last-child{margin-bottom:0}
+.caution ol{margin:6px 0 0;padding-left:20px;font-size:.84rem;color:var(--ink-2)}
+.caution ol li{margin-bottom:4px}
+.caution code{font-family:var(--mono);font-size:.87em;background:var(--surface-2);padding:1px 5px;border-radius:2px}
+
+#gate{position:fixed;inset:0;z-index:100;background:#0f172a;color:#e2e8f0;
+  display:none;align-items:center;justify-content:center;padding:20px}
+#gate .box{background:#1e293b;border:1px solid #334155;border-radius:6px;
+  padding:26px;width:100%;max-width:340px;text-align:center}
+#gate h2{margin:0 0 6px;font-size:1.15rem}
+#gate p{margin:0 0 16px;font-size:.85rem;color:#94a3b8}
+#gate input{width:100%;padding:12px;font-size:1.05rem;text-align:center;letter-spacing:.14em;
+  border-radius:4px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;font-family:var(--mono)}
+#gate button{width:100%;margin-top:12px;padding:12px;background:#1d4ed8;border:1px solid #1d4ed8;
+  color:#fff;font-weight:700;font-size:1rem;border-radius:4px;cursor:pointer;font-family:var(--sans)}
+#gmsg{min-height:20px;margin-top:10px;font-size:.82rem;color:#fca5a5}
+
+@media (max-width:560px){
+  .st,.nowbar{grid-template-columns:46px 26px 1fr}
+  .st .tm{font-size:.73rem;padding-right:6px}
+  .body{padding-left:11px}
+  .today{margin-left:0}
+}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <div class="box">
+    <h2>풍림전자 업무 화면</h2>
+    <p>접속코드를 넣어 주세요</p>
+    <input id="gcode" type="password" inputmode="numeric" autocomplete="off" placeholder="● ● ● ● ● ●">
+    <button id="gbtn">들어가기</button>
+    <div id="gmsg"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <header class="mast">
+    <h1>하루 노선도</h1>
+    <span class="today" style="opacity:.55">v3.26</span>
+    <span class="today" id="today">—</span>
+    <div class="tools">
+      <button id="btnReload">새로고침</button>
+      <button id="btnTest">자가진단</button>
+      <button id="btnLogout">코드 지우기</button>
+    </div>
+  </header>
+
+  <!-- v2.4 자동 점검 배너 — 서버가 watch 를 안 주면 저절로 숨는다 -->
+  <div class="watch" id="watch" style="display:none">
+    <span class="wk">자동 점검</span>
+    <p class="wv" id="watchv"></p>
+  </div>
+
+  <!-- ★v3.21 — order 메일 배너는 뺐다. 중계는 메일 노선도(orders.html)에서만 -->
+
+  <div class="next" id="next">
+    <p class="k">지금 할 일</p>
+    <p class="v" id="nextv">불러오는 중…</p>
+    <p class="d" id="nextd"></p>
+  </div>
+
+  <div class="prog">
+    <div class="bar"><i id="bar"></i></div>
+    <span class="pct" id="pct">— / —</span>
+    <p class="savenote" id="savenote">불러오는 중…</p>
+  </div>
+
+  <div class="out" id="topOut"></div>
+
+  <div class="linebox" id="linebox"></div>
+
+  <!-- v3.0 물어보기 — ★노선도 «아래»에 둔다. 아침에 물음부터 보이면 시작이 무겁다 -->
+  <!-- v3.25 2026-11-17 물어보기 숨김 (대표님 · 직원 물음 답하기 끝) · 되돌리기 = 아래 style 지우기 -->
+  <div class="ask" style="display:none">
+    <h2>Claude 에게 물어보기</h2>
+    <p class="note">막히신 자리 · 이상한 숫자 · 고쳤으면 하는 것을 적어 주십시오.<br>
+      <b>급한 것은 대표님께 전화하십시오.</b> 여기 적으신 것은 <b>다음 점검 때</b> 답이 옵니다 (하루 다섯 번 — 09:30 · 12:00 · 14:15 · 15:45 · 17:30). <b>답은 바로 아래에 뜹니다.</b><br><b style="color:var(--warn)">사진·파일이 있으면</b> — 보낸 뒤 아래에 뜨는 <b>번호(#3 등)</b>를 파일 이름 앞에 붙여 <b>G드라이브 ▸ 물음_첨부</b> 에 넣으십시오 (예: <b>3_화면.png</b>). 물음 끝에는 「사진 있음」이라고 적어 주십시오.<br>
+      여기 적으신 글로 <b>무언가가 실행되지는 않습니다.</b> 읽고 답만 합니다.</p>
+    <div class="askrow">
+      <select id="askwho">
+        <option value="">이름을 고르십시오</option>
+        <option>이실장님</option>
+        <option>이이사님</option>
+        <option>김부장님</option>
+      </select>
+      <textarea id="askq" rows="2" maxlength="300"
+        placeholder="예) 출고 미리보기에서 못찾음이 40건 나왔는데 그냥 올려도 되나요?"></textarea>
+      <button id="askbtn">보내기</button>
+    </div>
+    <div class="out" id="askout"></div>
+    <div class="qa" id="qa" style="display:none">
+      <span class="wk">물음과 답 — 최근 다섯</span>
+      <div class="wv" id="qav"></div>
+    </div>
+  </div>
+
+
+  <footer class="foot">
+    <div class="caution">
+      <h3>체크와 파란 버튼은 다른 것입니다</h3>
+      <p><b>체크</b>는 「내가 여기까지 했다」는 <b>기록</b>입니다. 같은 화면을 보는 사람 모두에게 보이고, 날짜가 바뀌면 저절로 비워집니다.<br>
+         <b>파란 버튼</b>만 <b>실제로 일을 합니다.</b> 잘못 누르셨으면 <b>[되돌리기]</b> 로 지웁니다.</p>
+    </div>
+
+    <div class="caution">
+      <h3>「안 됐다」로 보이지만 정상인 것 셋</h3>
+      <p>① <b>파일 만들기가 회색</b> \u2014 미리보기가 <b>0건</b>이면 만들 것이 없어서 잠깁니다.<br>
+         ② <b>보관을 눌러도 오늘 파일 하나가 남는다</b> \u2014 ERP에 들어간 것이 확인되면 <b>내일</b> 옮겨집니다.<br>
+         ③ <b>회색 역의 선이 진해진다</b> \u2014 「그 시각이 <b>지났다</b>」는 뜻이지 「<b>제대로 돌았다</b>」는 뜻이 아닙니다.</p>
+    </div>
+
+    <div class="caution" style="border-style:solid;border-color:var(--warn)">
+      <h3 style="color:var(--warn)">조심할 것 둘</h3>
+      <p>\u26A0 <b>ERP 업로드 완료 처리</b>는 실제 업로드를 보지 않고 전부 「완료」로 덮습니다. <b>올린 뒤에 한 번만</b> 누르십시오.<br>
+         \u26A0 <b>발주·입고 파일은 오후 3시 35분 전에 만들지 마십시오.</b> ERP 자료가 아직 <b>어제 판</b>이라, 어제 올린 것이 <b>또 나옵니다.</b></p>
+    </div>
+
+    <div class="caution">
+      <h3>막히면</h3>
+      <p>\u00B7 <b>회신받을 거래처가 빠진 것 같으면</b> \u2014 대표님께 알리십시오. 새 거래처 등록이 필요한 건입니다.<br>
+         \u00B7 <b>그 밖에 이상하면</b> \u2014 <b>무엇을 누르셨는지</b>와 <b>화면에 뜬 글</b>을 그대로 알려 주십시오.</p>
+    </div>
+
+    <p style="margin-top:16px">회색 역은 <b>기계가 혼자 하는 일</b>입니다 — 시각이 지나면 선이 진해지지만, 그것은 「그 시각이 지났다」는 뜻이지 <b>「제대로 돌았다」는 뜻이 아닙니다.</b></p>
+    <p style="margin-top:10px">⛔ 이 주소를 밖으로 공유하지 않습니다 — 대표님 · 실장님 · 인수인계 두 분까지.</p>
+  </footer>
+</div>
+
+<script>
+/* ═══ 0. 서버 ═══ */
+const API = 'https://script.google.com/macros/s/'
+          + 'AKfycbyMAXL5KWdG12J6i6jA8B_7cRhdsvBbBT46aOf5YV-BlJ8Wb2tZ5wQb7p4X9SHoBQCfFQ'
+          + '/exec';
+const CODE_KEY = 'poonglim_sales_code';   /* ★sales.html · suppliers.html 과 같은 키 */
+
+/* ═══ 1. 노선 — ★2026-09-16 판 그대로. ops 만 더했다 ═══ */
+const STEPS = [
+  /* ★v3.21 — order 메일 네 역(o01~o04)을 «한 역»으로 줄였다. 중계는 메일 노선도(orders.html)에서만 (대표님 2026-09-30)
+     되돌리기 = 이 덩어리를 daily_v3.20.html 의 o01~o04 네 덩어리로 바꾼다 */
+  {id:"o00", t:"12:05", who:"s", person:true, title:"order 발주서 파일을 사방넷에 올린다 \u2014 12:05 \u00B7 12:58 \u00B7 15:35 세 번",
+   where:"\uD83D\uDCCD G드라이브 \u25B8 order메일_검토 \u25B8 올릴것 \u25B8 오늘 날짜",
+   d:"order 메일로 온 발주서는 11:30 부터 저절로 사방넷 입력본이 되어 이 폴더에 들어옵니다.<br><b>12:05 \u00B7 12:58 \u00B7 15:35</b> 에 <b>새로 생긴 파일</b>을 사방넷에 올립니다 (13:00 \u00B7 15:40 수집 전에).<br>무엇이 왔는지 \u00B7 막힌 것이 있는지는 <b>메일 노선도</b>에서 봅니다.<br><a href='orders.html' target='_blank' rel='noopener'>\u25B6 메일 노선도 열기</a>",
+   warn:"메일 노선도에 <b>\u26D4 막힘</b>이 뜬 거래처는 올리지 말고 대표님께. 세 번 다 올린 뒤에 [했습니다]."},
+
+  /* ★v3.17 — 12:10 사방넷 1차(a01) · 12:11 윈세이 발주서(a02) 를 뺐다. p11 은 13:10 으로 옮겼다 */
+
+  {id:"a03", t:"13:00", who:"a", title:"사방넷 2차 내려받기 — 매출 + 매입",
+   d:"이 판이 그날의 기준입니다. 매출과 매입이 <b>같은 판</b>을 보게 됩니다."},
+
+  {id:"a04", t:"13:05", who:"a", title:"워처 1단계 → 윈세이 · 스타리온 · 캐리어 발주서",
+   where:"\uD83D\uDCCD 공유PC  Z: \u25B8 발주서 관리 \u25B8 2_발주서_여기서_받기   (직원 PC 에서는 파일 탐색기 주소창에 \\\\poonglimsever\\poonglim \u25B8 \u2605풍림전자 사무 자동화 \u25B8 발주서 관리)",
+   d:"13:00 판이 원장에 들어간 <b>직후</b>에 <b>세 곳 발주서가 한꺼번에</b> 나옵니다 (보통 13:02~13:05)."},
+
+  {id:"p11", t:"13:10", who:"s", person:true, title:"윈세이에 발주서를 메일로 보낸다",
+   where:"\uD83D\uDCCD 공유PC  Z: \u25B8 발주서 관리 \u25B8 2_발주서_여기서_받기   (직원 PC 에서는 파일 탐색기 주소창에 \\\\poonglimsever\\poonglim \u25B8 \u2605풍림전자 사무 자동화 \u25B8 발주서 관리)",
+   d:"나온 윈세이 발주서를 <b>바로</b> 윈세이에 메일로 보냅니다.",
+   warn:"2026-09-28 부터 윈세이도 <b>13:00 판</b>으로 나옵니다. 12시대에는 윈세이 발주서가 나오지 않습니다."},
+
+  {id:"p12", t:"13:10", who:"s", person:true, title:"스타리온 · 캐리어에 발주서를 메일로 보낸다",
+   where:"\uD83D\uDCCD 공유PC  Z: \u25B8 발주서 관리 \u25B8 2_발주서_여기서_받기   (직원 PC 에서는 파일 탐색기 주소창에 \\\\poonglimsever\\poonglim \u25B8 \u2605풍림전자 사무 자동화 \u25B8 발주서 관리)",
+   d:"발주서가 나오면 바로 보내십시오. 보통 <b>1시 30분 전</b>에 모두 보냅니다.",
+   warn:"캐리어 발주서에 2IN1(멀티) 제품이 있으면 한 번 보십시오 \u2014 스탠드가 기존재고에 있으면 스탠드는 기존재고에 매핑하고, 벽걸이만 캐리어로 발주합니다. 안 하면 재고를 두고 한 세트를 통째로 발주하게 됩니다."},
+
+  {id:"a05", t:"13:11", who:"a", title:"주문 원장 적재 → NY 주문서 생성",
+   d:"13:00 까지 사방넷에 들어온 주문으로 <b>NY 주문서</b>를 만듭니다."},
+
+  {id:"p01", t:"13:20", who:"s", person:true, title:"NY 주문서를 받아 NY물류 전산에 올린다",
+   where:"\uD83D\uDCCD G드라이브 \u25B8 오성창고업로드",
+   d:"파일 이름은 <code>주문서_NY물류_풍림전자주_오늘날짜.xlsx</code> 입니다. 이 파일을 내려받아 NY물류 전산에 올리십시오.<br><br><b>NY 주문서는 13:00 까지 사방넷에 들어온 주문 중 「신규주문」·「주문확인」 상태인 것만 담습니다.</b><br>그래서 빠지는 것이 둘 있고, 둘 다 정상입니다. 대응이 서로 다릅니다 \u2014<br>① 13:00 뒤에 들어온 주문 \u21D2 <b>손으로 넣으십시오</b><br>② 이미 「출고대기」로 넘어간 주문 \u21D2 <b>이미 넣으신 것입니다. 그냥 두십시오</b><br><b>「빠졌다」가 늘 사고는 아닙니다. 어느 쪽인지만 가리면 됩니다.</b>"},
+
+  {id:"p02", t:"13:25", who:"s", person:true, title:"NY창고 업로드 완료 처리",
+   must:"\u26A0\uFE0F 누르기 전에 먼저 — 사방넷에서 <u>물류처를 「엔와이국제물류」로 골라 조회</u>하고, 나온 주문을 <u>「신규주문」 → 「주문확인」으로 모두 바꿔</u> 놓으십시오."
+        +"<small>송장은 「주문확인」 상태에서만 입력됩니다. 안 바꾸면 오후에 송장을 올릴 때 오류가 납니다.</small>",
+   d:"NY물류에 올리셨으면 아래 버튼을 누르십시오. 원장이 정리되고 파일이 옮겨집니다.",
+   ops:[{a:"markWhDone", t:"창고 업로드 완료 처리", w:true}],
+   warn:"<b>G드라이브</b>의 폴더와 버튼 이름이 「오성창고」인 것은 옛 이름입니다. 창고는 NY물류로 옮겼지만 이름은 그대로 씁니다. 같은 것입니다."},
+
+  {id:"a06", t:"13:55", who:"a", title:"NY 송장 수집 — 파일이 저절로 만들어진다",
+   d:"NY물류에서 송장번호 입력이 끝나는 대로 \u2014 보통 <b>14:00 전후</b> \u2014 송장 파일이 만들어집니다. <b>누르실 것 없습니다.</b>"},
+
+  {id:"p03", t:"14:00", who:"s", person:true, title:"나온 송장 파일을 사방넷에 올린다",
+   where:"\uD83D\uDCCD G드라이브 \u25B8 NY송장_사방넷업로드",
+   d:"파일 이름은 <code>사방넷송장업로드_NY_오늘날짜_시각.xlsx</code> 입니다.<br><b>파일이 둘 이상 있을 수 있습니다 \u2014 전부 올리십시오.</b> NY에 나눠서 올리신 만큼 파일도 나뉘어 나옵니다. 서로 <b>겹치지 않으니</b> 전부 올려도 중복되지 않습니다.<br>다 올리신 뒤 폴더가 비어 보이지 않아도 괜찮습니다 \u2014 <b>19:54 에 저절로 정리됩니다.</b>",
+   warn:"송장 입력이 밀리면 그달 매입이 다음 달로 넘어갑니다."},
+
+  /* ★v3.14 (2026-09-28) — 공유PC 5번 대신 «이 화면의 버튼». 되돌리기 = 이 덩어리를 v3.13 으로 */
+  {id:"p04", t:"14:30", who:"s", person:true, title:"[송장회신 시작] 을 누른다",
+   where:"\uD83D\uDCCD 이 화면의 아래 버튼   (화면이 안 열릴 때만 \u2192 공유PC  Z: \u25B8 발주서 관리 \u25B8 5_송장회신_시작하기)",
+   d:"사방넷에 송장을 <b>다 올린 뒤</b> 누르십시오. 이것 하나가 <b>사방넷을 다시 받고 → 원장에 넣고 → 거래처 송장번호 회신 파일까지</b> 만듭니다. <b>보통 7~10분</b> 걸립니다.<br>누르면 아래 <b>[송장회신 상태 보기]</b> 가 저절로 진행을 보여 줍니다. 창을 닫았다 다시 여셔도 됩니다.<br><b>송장을 더 올리셨으면 다시 누르셔도 됩니다</b> \u2014 새로 들어온 것만 나옵니다. 요청이 아직 돌고 있으면 「이미 요청이 서 있습니다」가 뜹니다. 그때는 기다리십시오.<br><b>회신 초안 기능은 아직 준비 중입니다.</b> 켜지는 날 대표님이 알립니다. 그때까지는 <b>p05 의 [회신] 방법</b>으로 보냅니다.",
+   ops:[{a:"invStart", t:"송장회신 시작"}], inv:true},
+
+  /* ★v3.10 (2026-09-26) — 송장회신은 «그날 받은 발주 메일에 [회신]». 되돌리기 = 이 덩어리를 v3.9 로 */
+  {id:"p05", t:"14:40", who:"s", person:true, title:"송장회신 보내기 \u2014 발주 메일에 [회신]",
+   where:"\uD83D\uDCCD 아마란스10 메일 \u25B8 order@ 계정 \u25B8 임시보관함",
+   d:"<b>임시보관함</b>에 초안이 있으면 \u2014 <b>발주 메일 한 통마다 하나씩</b>, 그 메일의 송장이 <b>다 나왔을 때만</b> 생깁니다 \u2014 하나씩 열어 <b>\u2460 받는사람</b> <b>\u2461 첨부 파일 이름의 거래처</b> <b>\u2462 건수</b>가 p04 결과와 같은지 보고 <b>[보내기]</b>.<br>"
+    +"초안이 없는 거래처는 <b>받은편지함</b>에서 그 거래처의 <b>오늘 발주 메일</b>을 찾아 <b>[회신]</b> \u2192 송장 파일을 붙여 보냅니다. 송장 파일은 <b>G드라이브 \u25B8 거래처송장회신</b> 에 있습니다.",
+   warn:"새 메일로 쓰지 말고 반드시 [회신]으로 보냅니다 (거래처가 같은 대화에서 찾습니다). 초안이 이상하면 보내지 말고 그대로 둔 채 대표님께 알립니다.<br><b>\u2605p04 를 누른 «뒤에» 송장을 더 올리셨으면 p04 를 한 번 더 누르십시오.</b> 새로 들어온 송장만 나옵니다 (앞에 보낸 것은 다시 안 나옵니다). 안 누르시면 18:00 에 저절로 한 번 더 돕니다."},
+
+  {id:"a11", t:"15:20", who:"a", title:"ERP 자료 넷이 저절로 내려온다",
+   d:"<b>15:20 에 한 번 로그인으로 넷을 한꺼번에</b> 받습니다 \u2014 출고현황 \u00B7 발주현황 \u00B7 발주상세 \u00B7 입고현황. <b>2~3분</b> 걸려 15:23 쯤 끝납니다.<br>저녁에 만들 <b>ERP 업로드 파일 넷</b>이 이 자료를 보고 만들어집니다. 여기서는 <b>파일이 G드라이브에 떨어지기만</b> 합니다.<br>발주·발주상세·입고 <b>셋은 5분 안에</b> 저절로 시트에 담깁니다. <b>출고현황은 16시대에 담기는데</b>, 기다리지 않으셔도 됩니다 \u2014 16:17 걸음의 <b>[③ 출고현황]</b> 으로 직접 담습니다."},
+
+  {id:"a09", t:"15:40", who:"a", title:"사방넷 3차 내려받기",
+   d:"보통 15시 30분까지 그날의 주문 마감과 함께 사방넷 정리가 끝납니다. 3차로 내려받아 <b>그날 매출의 최종본</b>을 모으고, ERP에 올릴 자료를 만듭니다."},
+
+  {id:"a07", t:"15:50", who:"a", title:"ERP 주문현황 내려받기",
+   d:"지금까지 올린 자료가 <b>어디까지 올라가 있는지</b> 확인하기 위해 받습니다. 이것이 있어야 <b>이미 올린 건을 또 올리지 않습니다.</b>"},
+
+  {id:"a08", t:"16:00", who:"a", title:"캐리어 오더번호 채우기 — 확인이 필요합니다",
+   where:"\uD83D\uDCCD 현황판 \u25B8 캐리어",
+   d:"캐리어 전산에 접속해서 오더번호를 저절로 가져옵니다.<br><b>두 가지만 눈으로 보십시오</b> \u2014<br>① <b>기존재고</b> \u2014 오래전에 받은 오더번호라 캐리어 전산에서 조회되지 않습니다. 비어 있으면 <b>손으로 넣으십시오</b><br>② <b>2IN1</b> \u2014 벽걸이는 보통 저절로 채워집니다. <b>채워졌는지만 확인하십시오</b><br><a href=\'suppliers.html\' target=\'_blank\' rel=\'noopener\'>\u25B6 현황판 열기</a>"},
+
+  {id:"a12", t:"16:30", who:"a", title:"출고 되받기 — 출고번호를 원장에 적는다",
+   d:"ERP에 출고등록을 올리면 ERP가 <b>출고번호(IS26…)</b>를 만들어 줍니다. 그 번호는 우리 원장에 없으므로 되받아 적습니다.<br>이것이 있어야 <b>이미 올린 건을 또 올리지 않습니다.</b> 어제 올린 것이 오늘 되받아집니다.<br><b>★시각은 16시대 어느 분이든 될 수 있습니다</b> — 구글이 정합니다. 우리가 못 정합니다 (16:1x~16:4x).<br><b>⚠️그러니 출고등록(16:25)의 [① 되받기]를 매일 누르십시오.</b> 2026-09-21 · 09-23 에 이것이 ★못 한 것을 사람이 눌러 맞추었습니다."},
+
+  {id:"a10", t:"16:05", who:"a", title:"ERP 주문등록 파일이 저절로 만들어진다",
+   where:"\uD83D\uDCCD G드라이브 \u25B8 ERP업로드",
+   d:"<b>평일 16:00 이 지나면 5분 안에</b> 만들어집니다 (대개 16:00~16:07). 올릴 주문이 없는 날은 <b>파일이 안 생깁니다</b> — 정상입니다.",
+   warn:"<b>16:41 에 파일이 하나 더 생기는 날</b>이 있습니다 — 그 사이에 사방넷 파일이 새로 들어온 날입니다. <b>겹치지 않습니다.</b> 그날은 <b>둘 다</b> 올리십시오."},
+
+  {id:"p06", t:"16:10", who:"s", person:true, title:"주문등록 파일을 ERP에 올린다",
+   where:"\uD83D\uDCCD G드라이브 \u25B8 ERP업로드",
+   d:"파일이 둘 이상이면 <b>전부</b> 올린 뒤에 다음으로 갑니다.<br><b>「매핑실패 N건」이 뜨면</b> 그만큼 파일에서 빠진 것입니다. 아래 <b>「막히면」</b> 을 보십시오.",
+   warn:"<b>파일 이름의 날짜가 «오늘»인 것만 올리십시오.</b> <b>G드라이브 \u25B8 ERP업로드</b> 에 어제 파일이 남아 있을 수 있습니다."},
+
+  {id:"p07", t:"16:15", who:"s", person:true, title:"ERP 업로드 완료 처리",
+   d:"주문등록 파일을 다 올리셨으면 아래 버튼을 누르십시오.",
+   ops:[{a:"markErpDone", t:"ERP 업로드 완료 처리", w:true}],
+   warn:"이 버튼은 실제 업로드를 보지 않고 전부 「완료」로 덮습니다. 반드시 올린 뒤에 한 번만 누르십시오.<br><b>★올릴 파일이 없는 날은 이 버튼을 누르지 마십시오.</b> 주문이 0건이면 만들 파일도 없습니다 — 그때 누르시면 ★아직 안 올라간 행까지 「올렸다」로 덮여 ★영영 안 올라갑니다."},
+
+  /* ★v2.5 (2026-09-22) — 사람이 «올린 뒤»에 ERP 자료를 다시 받아 넣는 걸음.
+     되돌리기 = ★이 덩어리 하나를 지운다 */
+  {id:"p07b", t:"16:17", who:"s", person:true, title:"ERP 자료를 다시 받아 시트에 넣는다",
+   where:"\uD83D\uDCCD 이 화면의 아래 버튼 셋   (화면이 안 열릴 때만 \u2192 \u2605공유PC  Z: \u25B8 발주서 관리 \u25B8 6_ERP자료_다시받기 \u2014 어느 PC 에서나 됩니다)",
+   d:"<b>\u2605[ERP 자료 받고 담기] 를 한 번만</b> 누르십시오. 받기 \u2192 기다리기 \u2192 주문현황 \u2192 출고현황을 <b>화면이 차례로 끝까지</b> 합니다 (보통 3~5분). <b>끝날 때까지 창을 닫지 마십시오.</b><br>아래 «하나씩 누르기»는 <b>막혔을 때만</b> 씁니다.<br><br><b>\u2460 을 누르면 공유PC 가 아마란스에서 다섯 화면을 다시 받아옵니다.</b> <b>2~3분 걸립니다.</b><br><b>\u2605그동안 \u2461 \u2462 는 회색으로 잠깁니다.</b> 다 받으면 <b>\u2605저절로 풀립니다</b> \u2014 화면이 10초마다 공유PC 를 봅니다.<br>그동안 화면은 그대로 두셔도 되고 <b>닫았다 다시 여셔도 됩니다.</b> 다시 열어도 <b>잠금은 그대로</b>입니다.<br>\u2462 가 <b>「건너뜀」</b> 이라고 나오는 것은 <b>받아온 것이 없다</b>는 뜻입니다. 고장이 아닙니다.",
+   ops:[{a:"chainErp", t:"ERP 자료 받고 담기", chain:["erpRefetch","tab96","tab98"],
+         after:"이제 아래 «출고등록» 칸의 [출고 준비] 를 누르십시오."},   /* ★v3.26 */
+        {a:"erpRefetch", t:"\u2460 ERP 자료 다시 받기", w:true, sub:true},
+        {a:"tab96", t:"\u2461 주문현황 다시 담기", w:true, sub:true},
+        {a:"tab98", t:"\u2462 출고현황 다시 담기", w:true, sub:true}],
+   warn:"2026-09-21 에 이것을 건너뛰어 「주문 못찾음 108」이 났습니다. 그리고 <b>발주\u00B7입고까지 다 올리신 뒤에 한 번 더</b> 해 두시면, 다음 날 아침 미리보기에 오늘 올린 것이 또 나오지 않습니다.<br><b>\u2605\u2460 을 누른 뒤 「json」 같은 에러가 뜨거나 「기다리는 중」에서 멈춰 보여도 다시 누르지 마십시오.</b> 공유PC 는 대개 <b>그대로 일을 끝냅니다</b> (2026-09-24 실물). <b>3분 기다렸다가 F5</b> 를 누르고 \u2461 부터 이어 가십시오. 그래도 \u2461 \u2462 가 잠겨 있으면 대표님께 알립니다."},
+
+  {id:"p08", t:"16:25", who:"s", person:true, title:"출고등록 파일을 만들어 올린다",
+   where:"\uD83D\uDCCD G드라이브 \u25B8 ERP출고등록업로드   (④ 가 끝나면 결과의 [\u25B6 파일 열기] 로 바로 열립니다)",
+   d:"<b>\u2605[출고 준비] \u2192 [④ 파일 만들기]</b> 두 번이면 됩니다. [출고 준비] 가 되받기 \u2192 미리보기 \u2192 올린 파일 보관을 차례로 합니다.<br>아래 «하나씩 누르기»는 <b>막혔을 때만</b> 씁니다.<br><br><b>② 의 담김이 0이면 ④ 는 회색으로 잠깁니다.</b> 고장이 아닙니다 \u2014 <b>「만들 것이 없다」</b>는 뜻입니다. 그냥 다음 걸음으로 가십시오.<br><b>③ 은 담김이 0이어도 «언제나» 누르십시오.</b> ③ 이 하는 일은 <b>어제 올린 파일을 치우는 것</b>이라 ② 와 상관이 없습니다.<br>④ 가 끝나면 결과에 뜨는 <b>[▶ 파일 열기]</b> 로 파일을 여십시오. <b>G드라이브 폴더를 뒤지지 마십시오.</b>",
+   ops:[{a:"chainShip", t:"출고 준비", chain:["shipSync","shipPreview","shipArchive"],
+         after:"미리보기 담김이 1 이상이면 이제 [④ 파일 만들기] 를 누르십시오. 0 이면 이 칸은 끝입니다."},   /* ★v3.26 */
+        {a:"shipSync",t:"\u2460 되받기",w:true,sub:true},
+        {a:"shipPreview",t:"\u2461 미리보기",w:false,gate:true,sub:true},
+        {a:"shipArchive",t:"\u2462 올린 파일 보관",w:true,sub:true},
+        {a:"shipGenerate",t:"\u2463 파일 만들기",w:true,needs:"shipPreview"}],
+   warn:"④ 뒤에 <b>G드라이브 \u25B8 ERP출고등록업로드</b> 에 <b>둘</b>이 있으면 무언가 안 옮겨진 것입니다. <b>하나면 정상</b>입니다 \u2014 오늘 만든 것은 내일 옮겨집니다.<br>2026-09-22 에 어제 파일을 오늘 것으로 <b>착각해 다시 올릴 뻔했습니다.</b>"},
+
+  {id:"p09", t:"16:35", who:"s", person:true, title:"발주등록 · 입고등록 파일을 만들어 올린다",
+   where:"\uD83D\uDCCD G드라이브 \u25B8 ERP업로드   (③ · ⑤ 가 끝나면 결과의 [\u25B6 파일 열기] 로 바로 열립니다)",
+   d:"<b>\u2605[발주 준비] \u2192 [③ 발주 파일 만들기] \u2192 [④ 입고 미리보기] \u2192 [⑤ 입고 파일 만들기]</b> 차례입니다. [발주 준비] 가 지난 파일 치우기 \u2192 발주 미리보기를 한 번에 합니다.<br><br><b>① 은 언제나 먼저 누릅니다.</b> 지난 파일을 치워 내야 <b>G드라이브 \u25B8 ERP업로드</b> 에 남은 것이 <b>«오늘 것»임이 분명해집니다.</b><br><b>② · ④ 에서 담김이 0이면 그쪽 파일 만들기는 회색으로 잠깁니다.</b> 고장이 아니라 <b>「만들 것이 없다」</b>는 뜻입니다.<br>파일은 결과에 뜨는 <b>[▶ 파일 열기]</b> 로 여십시오. <b>G드라이브 폴더를 뒤지지 마십시오.</b>",
+   ops:[{a:"chainPo", t:"발주 준비", chain:["erpArchive","poPreview"],
+         after:"발주 미리보기 담김이 1 이상이면 [③ 발주 파일 만들기], 0 이면 건너뛰고 [④ 입고 미리보기] 로 가십시오."},   /* ★v3.26 */
+        {a:"erpArchive",t:"\u2460 지난 파일 치우기",w:true,sub:true},
+        {a:"poPreview",t:"\u2461 발주 미리보기",w:false,gate:true,sub:true},
+        {a:"poGenerate",t:"\u2462 발주 파일 만들기",w:true,needs:"poPreview"},
+        {a:"rcvPreview",t:"\u2463 입고 미리보기",w:false,gate:true,ym:true},
+        {a:"rcvGenerate",t:"\u2464 입고 파일 만들기",w:true,needs:"rcvPreview"}],
+   warn:"<b>오후 3시 35분 전에는 만들지 마십시오</b> — ERP 자료가 아직 어제 판이라 어제 올린 것이 또 나옵니다. 대상월 칸은 그대로 두십시오.<br><b>미리보기 담김이 0이면 G드라이브에 파일이 있어도 올리지 마십시오.</b> 2026-09-22 에 실제로 올릴 뻔했고, 올렸으면 <b>중복 발주</b>였습니다."},
+
+  {id:"a14", t:"19:54", who:"a", title:"거래처송장회신 파일이 [처리완료]로 옮겨진다",
+   d:"하루 <b>한 번</b>입니다. 다음 날 아침 <b>G드라이브 \u25B8 거래처송장회신</b> 이 <b>비어 있는 것이 정상</b>입니다."},
+
+  /* ★v3.11 (2026-09-27) — 18:00 자동 송장회신. 되돌리기 = 이 덩어리를 지운다 */
+  {id:"a15", t:"18:00", who:"a", title:"송장회신이 저절로 한 번 더 돈다",
+   where:"\uD83D\uDCCD G드라이브 \u25B8 거래처송장회신",
+   d:"낮에 [송장회신 시작]을 누른 <b>뒤에</b> 들어온 송장을 위해 <b>18:00 에 한 번 더</b> 돕니다 (17:50 사방넷 다시 받기 \u2192 18:00 회신 파일). 남은 것이 없으면 <b>파일이 안 생깁니다</b> \u2014 정상입니다.<br>파일이 생기면 <b>다음 날 아침 맨 위 배너</b>에 「어제 18시 자동 송장회신 N건 \u2014 보냈는지 확인」이 뜹니다. 파일은 <b>G드라이브 \u25B8 거래처송장회신 \u25B8 처리완료</b> 에 있습니다.",
+   warn:"보낼지 말지는 사람이 정합니다. 기계는 메일을 보내지 않습니다."},
+
+  {id:"a13", t:"19:00", who:"a", title:"매입 입고 자료 갱신", d:"매입 쪽 자료입니다."}
+];
+STEPS.sort((x,y)=>{const m=s=>{const p=s.t.split(":");return (+p[0])*60+(+p[1]);};return m(x)-m(y);});
+const PERSON = STEPS.filter(s=>s.person);
+const DAYS = ["일","월","화","수","목","금","토"];
+let state = {};
+let opDone = {};          /* ★v3.8 — {action: "HH:MM"} · 서버 st.ops 가 채운다 */
+
+/* ═══ 2. 접속코드 ═══ */
+function getCode(){ try{return localStorage.getItem(CODE_KEY)||"";}catch(e){return "";} }
+function saveCode(v){ try{localStorage.setItem(CODE_KEY,v);}catch(e){} }
+function clearCode(){ try{localStorage.removeItem(CODE_KEY);}catch(e){} }
+function isCodeError(m){ return String(m||"").indexOf("접속코드")>=0; }
+function showGate(m){ document.getElementById("gmsg").textContent=m||"";
+  document.getElementById("gate").style.display="flex";
+  setTimeout(()=>document.getElementById("gcode").focus(),60); }
+function hideGate(){ document.getElementById("gate").style.display="none"; }
+
+async function call(action, extra){
+  const q = new URLSearchParams(Object.assign({action, code:getCode()}, extra||{}));
+  const res  = await fetch(API+"?"+q.toString(), {method:"GET"});
+  const text = await res.text();
+  let data; try{ data=JSON.parse(text); }
+  catch(e){ throw new Error("서버가 JSON 이 아닌 것을 돌려주었습니다 — "+text.slice(0,120)); }
+  if(data && data.error){
+    if(isCodeError(data.error)){ clearCode(); showGate(data.error); }
+    throw new Error(data.error);
+  }
+  return data;
+}
+
+/* ═══ 3. 결과에서 숫자·파일 찾기 — 칸 이름을 못 박지 않는다 ═══ */
+function digAll(o,out){ out=out||[];
+  if(o&&typeof o==="object"){ out.push(o);
+    for(const k in o){ const v=o[k]; if(v&&typeof v==="object"&&!Array.isArray(v)) digAll(v,out); } }
+  return out; }
+function pick(root,keys){ const ns=digAll(root);
+  for(const k of keys) for(const n of ns)
+    if(Object.prototype.hasOwnProperty.call(n,k)&&n[k]!==null&&n[k]!=="") return n[k];
+  return null; }
+const COUNT_KEYS=["담길건수","담김","성공건수","옮김","맞춘것","완료처리건수"];
+const BLOCK_KEYS=["막힘","막힌것"];
+const MISS_KEYS =["주문못찾음","주문모호","창고못찾음","고객못찾음","품번대체","이미완료","모호","없음","보류"];
+function sizeOf(v){ if(v===null||v===undefined||v==="") return 0;
+  if(Array.isArray(v)) return v.length; const n=Number(v); return isNaN(n)?0:n; }
+function missLines(root,block){ const out=[];
+  if(block&&typeof block==="object") for(const k in block){ const n=sizeOf(block[k]); if(n) out.push("  "+k+" "+n); }
+  const ns=digAll(root);
+  for(const k of MISS_KEYS) for(const n0 of ns)
+    if(Object.prototype.hasOwnProperty.call(n0,k)){ const n=sizeOf(n0[k]); if(n) out.push("  "+k+" "+n); break; }
+  return out.join("\n"); }
+
+/* ═══ 4. 그리기 ═══ */
+function seoulNow(){ return new Date(new Date().toLocaleString("en-US",{timeZone:"Asia/Seoul"})); }
+function pad(n){ return (n<10?"0":"")+n; }
+function mins(h){ const p=h.split(":"); return (+p[0])*60+(+p[1]); }
+function esc(s){ return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
+const lastCount = {};
+const lastOut   = {};            /* v2.1 ⑬ 결과를 화면에 «남긴다» */
+const marking   = {};            /* v2.1 ⑨ 저장 중인 걸음 */
+const DONE_HINT = {              /* v2.1 ⑬ 돌려줄 값이 없는 둘 — 검산할 자리를 적어 준다 */
+  markWhDone : "★G드라이브 \u25B8 오성창고업로드 가 비었으면 제대로 된 것입니다.",
+  markErpDone: "★G드라이브 \u25B8 ERP업로드 가 비었으면 제대로 된 것입니다."
+};
+/* ═══ ⑤ ★v3.2 — ERP 자료 받기가 «끝났는가»를 화면이 스스로 본다 (2026-09-23) ═══
+   ★끝난 것은 «깃발을 떨괴 것»뿐이다. 일은 그때부터 2~3분이다.
+   ★시간을 세지 않는다 — 서버 erpStatus 가 공유PC 의 _erp_watch.txt 를 읽는다 (원칙 ㊗)
+   ★막는 쪽으로, 그러나 사람을 가두지 않는다 —
+     상태를 «못 물어보면» 잠그지 않는다 (서버가 아직 v2.2 여도 오늘과 똑같이 돌다) */
+const ERP_GATED = ["tab96","tab98"];          /* ① 이 끝나기 전에는 잠근다 */
+const ERP_STEP  = (STEPS.find(s=>s.ops && s.ops.some(o=>o.a==="erpRefetch"))||{}).id || "";
+let erpReady = true;                          /* ★기본은 «열림». 서버가 아니라고 할 때만 잠근다 */
+let erpTimer = null, erpTicks = 0;
+
+/* ★v3.23 (2026-10-09) — 잠금을 «한 곳»에서 정한다 (원칙 ㊲)
+   ① 버튼 하나가 도는 동안          → 전부 잠근다 (opRunning)
+   ② ① ERP 자료 받기가 안 끝났으면  → ②③ + 출고·발주·입고 버튼을 잠근다
+   ③ 오늘 ① 을 눌렀으면             → ②③ 을 «그 뒤에» 해야 출고 버튼이 풀린다
+   ★「끝났다」는 ★«① 을 누른 뒤의 DONE» 만 믿는다. 옛 DONE 은 끝난 것이 아니다
+     (2026-10-08 17:07 ① → 17:08 ② 가 열려 있었다 → 「건너뜀」 → 실장님이 멈추셨다) */
+let opRunning = false;
+const ERP_WAIT  = ["tab96","tab98","shipSync","shipPreview","shipArchive","shipGenerate",
+                   "erpArchive","poPreview","poGenerate","rcvPreview","rcvGenerate"];
+const ERP_AFTER = ["shipSync","shipPreview","shipArchive","shipGenerate"];
+const ERP_GIVEUP_MIN = 20;                    /* ★이만큼 지나면 풀어 준다 — 사람을 가두지 않는다 */
+function hm2m(v){ const m=String(v||"").match(/(\d{1,2}):(\d{2})/); return m ? (+m[1])*60+(+m[2]) : -1; }
+function nowMin(){ const n=seoulNow(); return n.getHours()*60+n.getMinutes(); }
+function todayYMD(){ return new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date()); }
+/* 오늘 ① 을 눌렀는데 그 «뒤»의 DONE 이 아직 없으면 false */
+function erpFresh(r){
+  const p = hm2m(opDone.erpRefetch); if(p < 0) return true;              /* 오늘 ① 을 안 눌렀다 */
+  if(nowMin() - p >= ERP_GIVEUP_MIN) return true;                       /* 너무 오래 — 풀어 준다 */
+  const g = String((r && r["감시"]) || "");
+  const m = g.match(/(\d{4}-\d{2}-\d{2})\s+(\d{2}):(\d{2})/);
+  if(!m || m[1] !== todayYMD() || !/DONE/.test(g)) return false;
+  return ((+m[2])*60 + (+m[3])) >= p;
+}
+function needsOff(o){ return o.needs ? !(lastCount[o.needs] > 0) : false; }
+function gateWhy(a){
+  if(opRunning) return "다른 버튼이 돌고 있습니다 — 끝나면 저절로 풀립니다";
+  if(ERP_WAIT.indexOf(a) >= 0 && !erpReady) return "① ERP 자료 받기가 아직 안 끝났습니다 — 끝나면 저절로 풀립니다";
+  if(ERP_AFTER.indexOf(a) >= 0){
+    const p = hm2m(opDone.erpRefetch);
+    if(p >= 0 && nowMin() - p < ERP_GIVEUP_MIN + 30){
+      if(hm2m(opDone.tab96) < p) return "먼저 위의 ② 주문현황 다시 담기 를 누르십시오";
+      if(hm2m(opDone.tab98) < p) return "먼저 위의 ③ 출고현황 다시 담기 를 누르십시오";
+    }
+  }
+  return "";
+}
+function applyGate(b, o){
+  const why = whyOf(o);                                /* ★v3.26 — 묶음 버튼도 한 곳에서 */
+  b.disabled = needsOff(o) || !!why;
+  if(why) b.title = "잠김 — " + why;
+}
+function erpApplyGate(){
+  document.querySelectorAll("button[data-act]").forEach(b=>{
+    const st=STEPS.find(x=>x.id===b.dataset.step);
+    const o=st && st.ops ? st.ops.find(x=>x.a===b.dataset.act) : null;
+    if(!o){ b.disabled = opRunning; return; }
+    opPaint(b,o);
+    applyGate(b,o);
+  });
+}
+function erpBox(cls, 제목, 글){
+  if(!ERP_STEP || erpBoxHold) return;            /* ★v3.26 */
+  setOut(ERP_STEP, cls, '<span class="big">\u2460 ERP 자료 다시 받기 — '+esc(제목)+"</span>"+esc(글)+"\n("+nowHM()+")");
+}
+async function erpPoll(보여줄까, 바쁠때만){
+  try{
+    const r = await call("erpStatus");
+    const fresh = erpFresh(r);                                /* ★v3.23 */
+    erpReady = (r["받기끝남"] !== false) && (fresh || r.상태==="오래됨");
+    const bad = (r.상태==="멈췔음" || r.상태==="오래됨");
+    if(보여줄까 && (!바쁠때만 || !erpReady)){
+      if(r["받기끝남"] !== false && !fresh)                  /* ★옛 DONE — 공유PC 가 아직 안 집었거나 적는 중 */
+        erpBox("busy", "기다리는 중", opDone.erpRefetch+" 에 누르셨습니다. 공유PC 가 받기 시작하기를 기다립니다 (보통 1분 안).\n★② ③ 과 출고·발주·입고 버튼은 끝나면 저절로 풀립니다. 다시 누르지 마십시오.");
+      else
+        erpBox(erpReady ? (bad?"bad":"ok") : "busy", ERP_WORD[r.상태] || r.상태 || "", r.한줄||"");   /* ★v3.4 */
+    }
+  }catch(e){
+    erpReady = true;                          /* ★못 읽으면 «풀어 준다». 손을 묶지 않는다 */
+    if(보여줄까 && !바쁠때만)
+      erpBox("info","상태를 못 읽었습니다", e.message+"\n★그래도 ② ③ 는 눌러도 됩니다.");
+  }
+  erpApplyGate();
+  if(!erpReady && !erpTimer){                      /* ★v3.23 — 새로 열었을 때도 «풀릴 때까지» 지켜본다 */
+    erpTicks = 0;
+    erpTimer = setInterval(async ()=>{
+      erpTicks++;
+      const 끝 = await erpPoll(ERP_STEP, false);
+      if(끝 || erpTicks > 90){ clearInterval(erpTimer); erpTimer=null; }
+    }, 10000);
+  }
+  return erpReady;
+}
+function erpWatchStart(){
+  if(erpTimer){ clearInterval(erpTimer); erpTimer=null; }
+  erpReady = false; erpTicks = 0; erpApplyGate();
+  erpTimer = setInterval(async ()=>{
+    erpTicks++;
+    const 끝 = await erpPoll(ERP_STEP, false);
+    if(끝 || erpTicks > 90){ clearInterval(erpTimer); erpTimer=null; }   /* 15분이면 그만 본다 */
+  }, 10000);
+}
+/* ★① 의 결과 문구만 «시작했습니다»로. 나머지 버튼은 그대로 「끝났습니다」 */
+const DONE_WORD = { erpRefetch: " — ★시작했습니다", invStart: " — ★요청했습니다" };
+/* ★v3.22 — 0 이어도 «정상»인 버튼 (만드는 버튼이 아니다). 0 이면 이 글만 보인다 */
+const ZERO_OK = {
+  shipSync:   "새로 맞출 것이 없었습니다 (정상).",
+  shipArchive:"옮길 지난 파일이 없었습니다 (정상).",
+  erpArchive: "옮길 지난 파일이 없었습니다 (정상)."
+};
+/* ★v3.4 — 서버의 «상태 값»은 판정에 쓴다. 화면에 보일 문구만 여기서 갈아 끼운다.
+   ⇒ 서버를 안 고치므로 ★재배포가 필요 없다 (원칙 ㉵ · ㉑) */
+const ERP_WORD = { "끝남":"완료 되었습니다.", "멈춰음":"멈췄습니다", "오래됨":"너무 오래 걸립니다" };
+
+/* ═══ ⑥ ★v3.3 — 돌고 있는 동안 «몇 초 지났는지»를 보여준다 (2026-09-23) ═══
+   ★「돌고 있습니다…」 다섯 글자만 있으면 사람은 ★멈춘 것으로 읽고 또 누른다 (원칙 ⓓ)
+   ★시간을 «예고»하지 않는다 — 이 다섯의 실측값이 아직 없다 (원칙 ⑮)
+   ★대신 «끝나면 무엇이 풀리는가»를 그 자리에 적는다 — 코드의 needs 와 같은 사실이다 */
+const BUSY_HINT = {
+  shipPreview : "끝나면 ★[④ 파일 만들기] 가 풀립니다  (담김이 0 이면 회색 그대로 — 「만들 것이 없다」는 뜻입니다)",
+  poPreview   : "끝나면 ★[③ 발주 파일 만들기] 가 풀립니다  (담김이 0 이면 회색 그대로)",
+  rcvPreview  : "끝나면 ★[⑤ 입고 파일 만들기] 가 풀립니다  (담김이 0 이면 회색 그대로)",
+  shipGenerate: "아마란스에 올릴 xlsx 를 만듭니다. 끝나면 ★[▶ 파일 열기] 가 뚜니다",
+  poGenerate  : "끝나면 ★[▶ 파일 열기] 가 뚜니다",
+  rcvGenerate : "끝나면 ★[▶ 파일 열기] 가 뚜니다"
+};
+let busyTimer = null;
+function busyStop(){ if(busyTimer){ clearInterval(busyTimer); busyTimer = null; } }
+function busyStart(stepId, label, act){
+  const t0 = Date.now(), hint = BUSY_HINT[act] || "";
+  const draw = ()=>{
+    const 초 = Math.round((Date.now() - t0)/1000);
+    setOut(stepId, "busy",
+      '<span class="big">'+esc(label)+' \u2014 \ub3cc\uace0 \uc788\uc2b5\ub2c8\ub2e4\u2026 \u2605'+초+'\ucd08</span>'
+      + (hint ? esc(hint)+"\n" : "")
+      + "\u2605\ucc3d\uc744 \ub2eb\uc9c0 \ub9c8\uc2ed\uc2dc\uc624. \ub05d\ub098\uba74 \uc5ec\uae30\uc5d0 \uacb0\uacfc\uac00 \ub69c\ub2c8\ub2e4\n"
+      + "\u2605\ub3c4\ub294 \ub3d9\uc548 \ub2e4\ub978 \ubc84\ud2bc\uc740 \uc7a0\uae41\ub2c8\ub2e4 \u2014 \uace0\uc7a5\uc774 \uc544\ub2d9\ub2c8\ub2e4");
+  };
+  draw();
+  busyStop();
+  busyTimer = setInterval(draw, 1000);
+}
+
+/* ═══ ⑦ ★v3.5 — 5_송장회신 이 «어디까지 왔는가» (2026-09-23) ═══
+   ★공유PC 가 남기는 두 자국을 서버가 읽는다 — 요청 txt 와 결과 txt.
+   ★시간을 세지 않는다. 그리고 결과글의 «몇 건인지»까지 그 자리에 적는다 */
+const INV_STEP = (STEPS.find(s=>s.inv)||{}).id || "";
+let invTimer = null, invTicks = 0, invFirst = false, lastInv = null;
+
+function invBox(cls, 제목, 글){
+  lastInv = { cls: cls,
+              html: '<span class="big">송장회신 \u2014 '+esc(제목)+"</span>"+esc(글)+"\n("+nowHM()+")" };
+  const el = document.getElementById("out-inv-"+INV_STEP);
+  if(el){ el.className = "out "+lastInv.cls; el.innerHTML = lastInv.html; }
+}
+function invStop(){ if(invTimer){ clearInterval(invTimer); invTimer=null; } }
+async function invPoll(){
+  if(!INV_STEP) return;
+  try{
+    const r = await call("invStatus");
+    const busy = (r.상태 === "받고 있습니다");
+    const bad  = (r.상태 === "오래됨");
+    invBox(r.끝났나 ? "ok" : (bad ? "bad" : (busy ? "busy" : "info")), r.상태||"", r.한줄||"");
+    if(busy){
+      if(!invTimer){ invTicks=0;
+        invTimer = setInterval(()=>{ if(++invTicks > 120){ invStop(); return; } invPoll(); }, 10000); }
+    }else invStop();
+  }catch(e){
+    invBox("info", "상태를 못 읽었습니다", e.message+"\n★[송장회신 시작] 을 누르셨으면 그냥 기다리시면 됩니다.");
+    invStop();
+  }
+}
+
+function nowHM(){ const n=seoulNow(); return pad(n.getHours())+":"+pad(n.getMinutes()); }
+/* v2.1 ⑬ — 결과를 전역에 담아 두고, 화면을 다시 그린 «뒤»에도 그 자리에 도로 넣는다 */
+function setOut(stepId, cls, html){
+  lastOut[stepId] = { cls: cls, html: html };
+  const el = document.getElementById("out-" + stepId);
+  if (el) { el.className = "out " + cls; el.innerHTML = html; }
+}
+
+function render(){
+  const now=seoulNow(), nowM=now.getHours()*60+now.getMinutes();
+  const weekend = now.getDay()===0||now.getDay()===6;
+  document.getElementById("today").textContent =
+    (now.getMonth()+1)+"월 "+now.getDate()+"일 ("+DAYS[now.getDay()]+") "+pad(now.getHours())+":"+pad(now.getMinutes())+(weekend?" · 주말":"");
+
+  let nowIdx=-1; STEPS.forEach((s,i)=>{ if(mins(s.t)<=nowM) nowIdx=i; });
+  const box=document.getElementById("linebox"); box.textContent="";
+
+  STEPS.forEach((s,i)=>{
+    const done=!!state[s.id], past=mins(s.t)<=nowM;
+    const row=document.createElement("div");
+    row.className="st"+(past?" past":"")+(s.person?" person":"")+(done?" done":"")
+      +(i===0?" firstst":"")+(i===STEPS.length-1?" lastst":"")
+      +(i===nowIdx&&!weekend?" nowhere":"");
+
+    const tm=document.createElement("div"); tm.className="tm"; tm.textContent=s.t;
+    const tr=document.createElement("div"); tr.className="track";
+    const nd=document.createElement("span"); nd.className="node"; tr.appendChild(nd);
+    const bd=document.createElement("div"); bd.className="body";
+
+    const h=document.createElement("p"); h.className="ttl";
+    const tag=document.createElement("span"); tag.className="tag "+s.who;
+    tag.textContent = s.who==="a" ? "자동" : "내부 관리 직원";
+    h.appendChild(tag);
+    h.insertAdjacentHTML("beforeend", s.title);
+    if(s.newly){ const b=document.createElement("span"); b.className="newly";
+      b.textContent="★이제 여기서 누릅니다"; h.appendChild(b); }
+    bd.appendChild(h);
+
+    if(s.where){ const p=document.createElement("div"); p.className="where"; p.textContent=s.where; bd.appendChild(p); }
+    if(s.must){ const p=document.createElement("p"); p.className="must"; p.innerHTML=s.must; bd.appendChild(p); }
+    if(s.d){ const p=document.createElement("p"); p.className="dsc"; p.innerHTML=s.d; bd.appendChild(p); }
+    if(s.warn){ const p=document.createElement("p"); p.className="wn"; p.innerHTML=s.warn; bd.appendChild(p); }
+
+    if(s.ops){
+      const g=document.createElement("div"); g.className="ops";
+      const k=document.createElement("p"); k.className="ok"; k.textContent="여기서 누릅니다"; g.appendChild(k);
+      const bs=document.createElement("div"); bs.className="opsbtns";
+      let subBox=null;                                 /* ★v3.26 — 옛 버튼은 «막혔을 때» 안에 */
+      if(s.ops.some(o=>o.sub)){
+        subBox=document.createElement("details"); subBox.className="subops";
+        const sm=document.createElement("summary"); sm.textContent="막혔을 때 \u2014 하나씩 누르기";
+        subBox.appendChild(sm);
+        const sb=document.createElement("div"); sb.className="opsbtns"; subBox.appendChild(sb);
+      }
+      s.ops.forEach(o=>{
+        const host = o.sub ? subBox.lastChild : bs;   /* ★v3.26 */
+        if(o.ym){ const lb=document.createElement("span");
+          lb.style.cssText="font-size:.8rem;color:var(--ink-3)"; lb.textContent="대상월";
+          host.appendChild(lb);
+          const inp=document.createElement("input"); inp.type="text"; inp.id="ym-"+s.id;
+          inp.placeholder=new Intl.DateTimeFormat("sv-SE",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit"}).format(new Date()).slice(0,7);  /* ★v3.20 이번 달 (536) */
+          inp.title="비워 두면 이번 달로 봅니다"; host.appendChild(inp);
+          const hn=document.createElement("span"); hn.style.cssText="font-size:.75rem;color:var(--ink-3)"; hn.textContent="(비워 두면 이번 달)"; host.appendChild(hn); }
+        const b=document.createElement("button");
+        b.className="op"+(o.w?"":" read")+(o.chain?" chain":""); b.type="button"; b.id="b-"+o.a;
+        b.dataset.act=o.a; b.dataset.step=s.id; b.textContent=o.t;
+        opPaint(b,o);                              /* ★v3.8 */
+        applyGate(b,o);                            /* ★v3.23 — needs · ERP · 도는 중 을 한 곳에서 (60초 다시 그리기도 잠금을 지킨다) */
+        b.addEventListener("click",()=>(o.chain ? runChain(s.id,o) : runOp(s.id,o)));   /* ★v3.26 */
+        host.appendChild(b);
+      });
+      g.appendChild(bs);
+      if(subBox) g.appendChild(subBox);                /* ★v3.26 */
+      const out=document.createElement("div"); out.className="out"; out.id="out-"+s.id;
+      const lo=lastOut[s.id];                       /* v2.1 ⑬ */
+      if(lo){ out.className="out "+lo.cls; out.innerHTML=lo.html; }
+      g.appendChild(out);
+      bd.appendChild(g);
+    }
+
+    if(s.inv){                                   /* ★v3.5 */
+      const g=document.createElement("div"); g.className="ops";
+      const k=document.createElement("p"); k.className="ok"; k.textContent="여기서 봅니다"; g.appendChild(k);
+      const bs=document.createElement("div"); bs.className="opsbtns";
+      const b=document.createElement("button"); b.className="op read"; b.type="button";
+      b.textContent="송장회신 상태 보기";
+      b.addEventListener("click",()=>invPoll());
+      bs.appendChild(b); g.appendChild(bs);
+      const out=document.createElement("div"); out.className="out"; out.id="out-inv-"+s.id;
+      if(lastInv){ out.className="out "+lastInv.cls; out.innerHTML=lastInv.html; }
+      g.appendChild(out); bd.appendChild(g);
+    }
+
+    if(s.person){
+      const act=document.createElement("div"); act.className="act";
+      if(done){
+        const st=document.createElement("span"); st.className="stamp";
+        st.textContent="✓ 마침  "+state[s.id].t; act.appendChild(st);
+        const u=document.createElement("button"); u.className="undo"; u.type="button";
+        u.textContent="되돌리기"; u.disabled=!!marking[s.id];        /* v2.1 ⑨ */
+        u.addEventListener("click",()=>mark(s,false)); act.appendChild(u);
+      }else{
+        const b=document.createElement("button"); b.className="do"; b.type="button";
+        b.textContent=marking[s.id]?"저장 중…":"했습니다";            /* v2.1 ⑨ */
+        b.disabled=!!marking[s.id];
+        b.addEventListener("click",()=>mark(s,true)); act.appendChild(b);
+      }
+      bd.appendChild(act);
+    }
+
+    row.appendChild(tm); row.appendChild(tr); row.appendChild(bd); box.appendChild(row);
+
+    if(i===nowIdx&&!weekend&&i<STEPS.length-1){
+      const nb=document.createElement("div"); nb.className="nowbar";
+      const r=document.createElement("div"); r.className="rail";
+      const l=document.createElement("div"); l.className="lbl"; l.textContent="지금 여기";
+      nb.appendChild(document.createElement("div")); nb.appendChild(r); nb.appendChild(l);
+      box.appendChild(nb);
+    }
+  });
+
+  const doneN=PERSON.filter(s=>state[s.id]).length;
+  document.getElementById("bar").style.width=Math.round(doneN/PERSON.length*100)+"%";
+  document.getElementById("pct").textContent=doneN+" / "+PERSON.length+" 마침";
+
+  const nx=PERSON.find(s=>!state[s.id]);
+  const nv=document.getElementById("nextv"), nd2=document.getElementById("nextd");
+  const nbox=document.getElementById("next");
+  if(weekend){ nbox.classList.add("allclear"); nv.textContent="오늘은 주말입니다"; nd2.textContent="평일 노선은 쉽니다."; }
+  else if(!nx){ nbox.classList.add("allclear"); nv.textContent="오늘 사람이 할 일은 다 끝났습니다";
+    nd2.textContent=PERSON.length+"개 전부 체크되었습니다."; }
+  else{ nbox.classList.remove("allclear"); nv.innerHTML=nx.t+"  "+nx.title;
+    nd2.textContent = nx.ops ? "내부 관리 직원 — ★이 줄의 버튼을 누르십시오" : "내부 관리 직원"; }
+}
+
+/* ═══ 5. 체크 ═══ */
+function paint(st){
+  state = st.steps || {};
+  /* ★v3.8 — 서버가 주면 그것이 «참»이다. 안 주면 이 브라우저가 기억한 것을 지킨다 (원칙 ㊶) */
+  if(st.ops && typeof st.ops === "object") opDone = st.ops;
+  /* v2.4 — 자동 점검 한 줄. 서버가 안 주면 숨긴다 (화면 먼저, 서버 나중 · 원칙 ㊶) */
+  const _w=document.getElementById("watch"), _wv=document.getElementById("watchv");
+  const _t=(st.watch||"").toString().trim();
+  if(_t){ _wv.textContent=_t; _w.className="watch"+(/[⚠⛔]/.test(_t)?" bad":""); _w.style.display="flex"; }
+  else  { _w.style.display="none"; }
+  /* ★v3.21 — order 메일 배너를 뺐다 (dayGet 의 order 칸은 orders.html 만 쓴다) */
+  /* v3.0 — 물음과 답을 «짝»으로 그린다. 서버가 안 주면 숨긴다 (막는 쪽으로 · 원칙 ⑩) */
+  const _q=document.getElementById("qa"), _qv=document.getElementById("qav");
+  const _arr = Array.isArray(st.qa) ? st.qa : [];
+  if(_arr.length){
+    _qv.innerHTML = _arr.map(r=>{
+      const 답 = (r["답"]||"").toString().trim();
+      return '<div class="row"><p class="qq"><b>#'+esc(r["번호"])+" "+esc(r["이름"])+"</b>  "
+           + esc(r["날짜"])+"<br>"+esc(r["물음"])+"</p>"
+           + (답 ? '<p class="aa">↳ '+esc(답)+"</p>"
+                 : '<p class="aa wait">↳ 답을 기다리는 중입니다 — 다음 점검 때 옵니다</p>')
+           + "</div>";
+    }).join("");
+    _q.style.display="block";
+  } else if((st.qa||"").toString().trim()){        /* 옛 판(글자 하나)도 그대로 받는다 */
+    _qv.textContent=(st.qa||"").toString().trim(); _q.style.display="block";
+  } else { _q.style.display="none"; }
+  document.getElementById("savenote").textContent =
+    "누른 것은 "+st.date+" 기록으로 ★풍림_노선도기록 시트에 남습니다. 날짜가 바뀌면 저절로 비워집니다.";
+  render();
+}
+async function load(){ try{ paint(await call("dayGet")); }
+  catch(e){ if(!isCodeError(e.message)) top_("⛔ "+e.message,"bad"); }
+  erpPoll(ERP_STEP, true);     /* ★v3.2 — 열 때 한 번, 잠겨 있으면 그 이유를 그 자리에 적는다 */
+  if(!invFirst){ invFirst=true; invPoll(); } }   /* ★v3.5 — 송장회신 상태도 «열 때 한 번» */
+async function mark(s,on){                       /* v2.1 ⑨ — 화면 먼저, 서버 나중 */
+  if(marking[s.id]) return;                      /* 두 번 눌러도 한 번만 간다 */
+  marking[s.id]=1;
+  const prev = state[s.id];
+  if(on) state[s.id]={t:nowHM()}; else delete state[s.id];
+  render();                                      /* ★누르는 즉시 화면에 반영 */
+  try{ paint(await call("daySet",{step:s.id, on:on?"1":"0", note:s.t+" "+s.title.replace(/<[^>]*>/g,"")})); }
+  catch(e){
+    if(prev) state[s.id]=prev; else delete state[s.id];   /* 실패하면 되돌린다 */
+    top_("저장하지 못했습니다 — "+e.message,"bad");
+  }
+  finally{ delete marking[s.id]; render(); }
+}
+function top_(m,c){ const el=document.getElementById("topOut"); el.className="out "+c; el.textContent=m;
+  if(c==="ok"||c==="info") setTimeout(()=>{el.className="out";},9000); }
+
+/* ═══ ⑱ ★v3.8 — 버튼의 «색»을 한 곳에서 칠한다 (원칙 ㊲) ═══
+   ★누른 자국은 opDone 에 있다. 서버 st.ops 가 주면 ★PC 가 달라도 · 새로고침해도 남는다
+   ⚠️★결과글을 지우지 않는다 — 이 함수는 «버튼»만 건드린다 (B114) */
+function opPaint(b, o){
+  if(o.chain){ chainPaint(b,o); return; }          /* ★v3.26 */
+  const hit = opDone[o.a];
+  const base = "op" + (o.w ? "" : " read");
+  b.className = base + (hit ? " pressed" : "");
+  b.textContent = (hit ? "✓ " : "") + o.t;
+  if(hit) b.title = hit + " 에 누르셨습니다" + (o.w ? " — ★다시 누르지 마십시오" : " — 다시 눌러도 됩니다");
+  else    b.removeAttribute("title");
+}
+
+/* ═══ ⑲ ★v3.26 — «읽는 버튼» 묶음 (대표님 2026-11-17) ═══
+   ★서버를 안 고친다 — 화면이 옛 버튼을 «차례로» 부를 뿐이다. 서버는 버튼마다 89탭·녹색을 그대로 남긴다
+   ★만드는 버튼은 묶지 않는다 (원칙 ㉜ · 두 번 누르면 _2 파일)
+   ★ERP 받기는 «누른 뒤의 DONE» 을 볼 때까지 기다린다 (v3.23 erpFresh 그대로)
+   ★중간에 창을 닫았으면 — 다시 누르면 «이미 요청한 받기»를 기다리는 데서 이어 간다 (20분 안) */
+function opOf(a){ for(const st of STEPS){ const o=(st.ops||[]).find(x=>x.a===a); if(o) return o; } return null; }
+function opName(a){ const o=opOf(a); return o ? o.t.replace(/^[①-⑤]\s*/,"") : a; }
+function erpResumable(){
+  const p = hm2m(opDone.erpRefetch);
+  return p >= 0 && nowMin() - p < ERP_GIVEUP_MIN && hm2m(opDone.tab98) < p;
+}
+function whyOf(o){
+  if(!o.chain) return gateWhy(o.a);
+  if(opRunning) return "다른 버튼이 돌고 있습니다 — 끝나면 저절로 풀립니다";
+  if(o.a==="chainErp") return "";                   /* 받기는 언제나 누를 수 있다 (도는 중이면 이어 간다) */
+  return gateWhy(o.chain[0]);
+}
+function chainPaint(b, o){
+  const first = hm2m(opDone[o.chain[0]]), last = opDone[o.chain[o.chain.length-1]];
+  const hit = (first >= 0 && last && hm2m(last) >= first) ? last : "";
+  b.className = "op read chain" + (hit ? " pressed" : "");
+  b.textContent = (hit ? "✓ " : "▶ ") + o.t;
+  if(hit) b.title = hit + " 에 끝났습니다 — 다시 눌러도 됩니다"; else b.removeAttribute("title");
+}
+const sleep = ms => new Promise(r=>setTimeout(r,ms));
+function erpAfterPress(r){                       /* 감시 줄이 «오늘 · 누른 뒤» 것인가 (DONE 이 아니어도) */
+  const p = hm2m(opDone.erpRefetch); if(p < 0) return false;
+  const m = String((r && r["감시"]) || "").match(/(\d{4}-\d{2}-\d{2})\s+(\d{2}):(\d{2})/);
+  return !!m && m[1] === todayYMD() && ((+m[2])*60 + (+m[3])) >= p;
+}
+let erpBoxHold = false;                          /* 묶음이 멈췄으면 그 이유를 erpBox 가 덮지 않게 */
+async function erpWaitDone(){                      /* {ok, msg} — 최대 15분 */
+  for(let i=0;i<90;i++){
+    await sleep(10000);
+    let r; try{ r = await call("erpStatus"); }catch(e){ continue; }
+    const fresh = erpFresh(r);
+    if(r.상태==="끝남" && fresh) return {ok:true, msg:String(r.한줄||"").split("\n").slice(0,2).join(" · ")};
+    if(r.상태==="멈췄음" && erpAfterPress(r)) return {ok:false, msg:"공유PC 가 멈췄습니다 — "+String(r.한줄||"")};
+    if(r.상태==="오래됨") return {ok:false, msg:String(r.한줄||"")};
+  }
+  return {ok:false, msg:"15분이 지나도 공유PC 가 끝내지 않았습니다. 공유PC 의 ERP_watch 가 살아 있는지 봐야 합니다."};
+}
+async function runChain(stepId, o){
+  if(opRunning) return;
+  const why0 = whyOf(o);
+  if(why0){ setOut(stepId,"info",'<span class="big">잠겨 있습니다</span>'+esc(why0)+"\n("+nowHM()+")"); return; }
+  const resume = (o.a==="chainErp") && erpResumable();
+  if(o.a==="chainErp") erpBoxHold = false;
+  const 차례 = o.chain.map(opName).join(" → ");
+  if(!confirm("["+o.t+"] 을(를) 실행합니다.\n"+차례+"\n\n화면이 차례로 끝까지 합니다. 끝날 때까지 창을 닫지 마십시오.\n계속할까요?")) return;
+  opRunning = true;
+  if(erpTimer){ clearInterval(erpTimer); erpTimer=null; }
+  document.querySelectorAll("button[data-act]").forEach(b=>b.disabled=true);
+  const lines=[], t0=Date.now(); let cur="";
+  const draw=()=>{
+    const 초=Math.round((Date.now()-t0)/1000);
+    setOut(stepId,"busy",'<span class="big">'+esc(o.t)+' — 돌고 있습니다… ★'+초+'초</span>'
+      + esc(lines.join("\n")) + (cur ? (lines.length?"\n":"")+"▶ "+esc(cur) : "")
+      + "\n★창을 닫지 마십시오. 도는 동안 다른 버튼은 잠깁니다 — 고장이 아닙니다");
+  };
+  draw();
+  const tick=setInterval(draw,1000);
+  let ok=true, endMsg="";
+  try{
+    for(const a of o.chain){
+      const name=opName(a), sub=opOf(a)||{};
+      if(a==="erpRefetch" && resume){
+        lines.push("✓ "+name+" — "+opDone.erpRefetch+" 에 이미 요청했습니다. 그 받기를 기다려 이어 갑니다");
+      }else{
+        cur=name+" …"; draw();
+        const r=await call(a,{});
+        const stop=pick(r,["중단사유"]);
+        if(stop){ lines.push("⛔ "+name+" — "+stop); ok=false; endMsg=name+" 에서 멈췄습니다"; break; }
+        const cnt=pick(r,COUNT_KEYS);
+        if(!sub.w) lastCount[a]=(cnt===null?-1:Number(cnt));
+        opDone[a]=nowHM();
+        let line="✅ "+name+(cnt!==null ? " — 담김 "+cnt+" 건" : " — 끝났습니다")+" ("+nowHM()+")";
+        if(cnt!==null && Number(cnt)===0) line += ZERO_OK[a] ? "  "+ZERO_OK[a] : "  ⚠️ 담김 0 — 만들 파일이 없습니다";
+        const summ=pick(r,["요약"]);
+        if(summ && (a==="tab96"||a==="tab98")) line += "\n   "+String(summ).split("\n")[0].slice(0,140);
+        const miss=missLines(r,pick(r,BLOCK_KEYS));
+        if(miss) line += "\n   안 담긴 것 —\n   "+String(miss).split("\n").join("\n   ");
+        lines.push(line);
+      }
+      if(a==="erpRefetch"){
+        erpReady=false;
+        cur="공유PC 가 아마란스에서 받는 중 (보통 2~3분) …"; draw();
+        const w=await erpWaitDone();
+        if(!w.ok){ lines.push("⛔ "+w.msg); ok=false; endMsg="ERP 자료 받기가 끝나지 않았습니다"; erpBoxHold = true; break; }
+        erpReady=true;
+        lines.push("✅ 공유PC 받기 끝 — "+w.msg+" ("+nowHM()+")");
+      }
+      cur="";
+    }
+  }catch(e){ lines.push("⛔ "+e.message); ok=false; endMsg="오류가 났습니다"; }
+  finally{
+    clearInterval(tick);
+    setOut(stepId, ok?"ok":"bad",
+      '<span class="big">'+esc(o.t)+(ok ? " — ✅ 다 끝났습니다" : " — ⛔ "+esc(endMsg))+"</span>"
+      + esc(lines.join("\n"))
+      + (ok ? (o.after ? "\n\n→ "+esc(o.after) : "")
+            : "\n\n→ ★같은 버튼을 바로 또 누르지 마십시오. 아래 «막혔을 때 — 하나씩 누르기» 에서 ✅ 가 없는 것부터 누르십시오. 모르면 대표님께.")
+      + "\n("+nowHM()+")");
+    opRunning=false;
+    erpApplyGate();
+    load();
+  }
+}
+
+/* ═══ 6. 버튼 ═══ */
+async function runOp(stepId, o){
+  if(opRunning) return;                          /* ★v3.23 — 도는 중에는 아무것도 안 받는다 */
+  const why0 = gateWhy(o.a);
+  if(why0){ setOut(stepId,"info",'<span class="big">잠겨 있습니다</span>'+esc(why0)+"\n("+nowHM()+")"); return; }
+  if(o.w && !confirm("["+o.t.replace(/^[①②③④⑤]\s*/,"")+"] 을(를) 실행합니다.\n계속할까요?")) return;
+  const outEl=document.getElementById("out-"+stepId);
+  opRunning = true;                              /* ★v3.23 */
+  document.querySelectorAll("button[data-act]").forEach(b=>b.disabled=true);
+  const label=o.t.replace(/^[①②③④⑤]\s*/,"");   /* ★v3.3 — 먼저 뽑는다 */
+  busyStart(stepId, label, o.a);                 /* ★v3.3 */
+
+  const extra={};
+  if(o.ym){ const v=(document.getElementById("ym-"+stepId)||{}).value||""; if(v.trim()) extra.ym=v.trim(); }
+
+  try{
+    const r=await call(o.a, extra);
+    const cnt=pick(r,COUNT_KEYS), fname=pick(r,["파일명"]), furl=pick(r,["파일URL","파일url"]);
+    const ym=pick(r,["대상월"]), stop=pick(r,["중단사유"]), summ=pick(r,["요약"]);
+    const block=pick(r,BLOCK_KEYS);
+
+    if(!o.w) lastCount[o.a]=(cnt===null?-1:Number(cnt));
+
+    if(stop){
+      lastCount[o.a]=-1;
+      setOut(stepId,"bad",'<span class="big">'+esc(label)+" — ⛔ 멈췄습니다</span>"+esc(stop)+"\n("+nowHM()+")");
+    }else{
+      let html="", cls="ok";
+      const made = !!(/Generate$/.test(o.a) && fname && cnt!==null && Number(cnt)>0);   /* ★v3.24 — 만드는 버튼이 파일을 냈으면 «완료»라고 크게 말한다 (대표님 2026-10-13) */
+      if(made) html += '<span class="big">'+esc(label)+" — ✅ 완료 · 파일을 만들었습니다 ("+esc(cnt)+" 건)</span>★다시 누르지 마십시오 — 같은 파일이 하나 더 생깁니다 (2026-10-12 발주 _2).\n→ 아래 [▶ 파일 열기] 의 파일을 ERP 에 올리면 이 칸은 끝입니다.\n";
+      else html += '<span class="big">'+esc(label)+(cnt!==null? " — 담김 "+esc(cnt)+" 건" : (DONE_WORD[o.a] || " — 끝났습니다"))+"</span>";   /* ★v3.2 */
+      if(cnt!==null && Number(cnt)===0){   /* ★v3.22 — 「여기서 끝냅니다」를 뺐다. 직원이 «이 걸음 전체를 멈춘다»로 읽었다 (2026-10-06) */
+        if(ZERO_OK[o.a]){ html+="✅ "+ZERO_OK[o.a]+"\n→ ★다음 버튼으로 가십시오."; }
+        else { cls="info"; html+="⚠️ 담김 0 — 만들 파일이 없습니다. 이 칸의 «파일 만들기»는 누르지 않습니다.\n→ ★다음 버튼은 그대로 누르십시오."; }
+      }
+      if(ym)    html+="\n대상월 "+esc(ym);
+      if(fname) html+="\n파일 "+esc(fname);
+      if(furl)  html+='\n<a href="'+esc(furl)+'" target="_blank" rel="noopener">▶ 파일 열기</a>';
+      const miss=missLines(r,block);
+      if(miss)  html+="\n\n안 담긴 것 —\n"+esc(miss);
+      if(summ)  html+="\n\n"+esc(String(summ).slice(0,600));
+      if(cnt===null && DONE_HINT[o.a]) html += "\n"+DONE_HINT[o.a];
+      html += "\n("+nowHM()+")";
+      setOut(stepId, cls, html);
+      opDone[o.a]=nowHM();                       /* ★v3.8 — 눌렀다는 자국 */
+      if(o.a==="erpRefetch"){ erpBoxHold = false; erpWatchStart(); }   /* ★v3.2 — 이제부터 공유PC 를 지켜본다 */
+      if(o.a==="invStart") setTimeout(invPoll, 2000);   /* ★v3.14 — 송장회신 진행을 저절로 본다 */
+    }
+  }catch(e){
+    setOut(stepId,"bad", esc("⛔ "+e.message)+"\n("+nowHM()+")");
+  }finally{
+    busyStop();                                  /* ★v3.3 */
+    opRunning = false;                           /* ★v3.23 */
+    erpApplyGate();                              /* ★v3.23 — 칠하기 · needs · ERP 잠금을 한 곳에서 */
+    load();
+  }
+}
+
+/* ═══ 7. 머리 버튼 ═══ */
+document.getElementById("btnReload").addEventListener("click", load);
+document.getElementById("btnLogout").addEventListener("click", ()=>{
+  if(confirm("이 기기에서 접속코드를 지웁니다. 다음에 다시 넣어야 합니다.")){ clearCode(); showGate(""); }
+});
+document.getElementById("btnTest").addEventListener("click", async ()=>{
+  top_("자가진단 중…","busy");
+  try{ const r=await call("daySelfTest");
+    top_(r.ok ? ("✅ 자가진단 통과 — 함수 "+r.찾음.length+"개 · 대상월 "+r.대상월+" · 기록 "+r.기록자리)
+              : ("⛔ "+(r.못찾음.length?("못 찾은 함수 — "+r.못찾음.join(", ")):"기록 자리 "+r.기록자리)),
+         r.ok?"ok":"bad");
+  }catch(e){ top_("⛔ "+e.message,"bad"); }
+});
+/* ═══ 7-2. v2.8 물어보기 ═══ */
+const WHO_KEY = 'poonglim_ask_who';
+function getWho(){ try{return localStorage.getItem(WHO_KEY)||"";}catch(e){return "";} }
+function saveWho(v){ try{localStorage.setItem(WHO_KEY,v);}catch(e){} }
+/* v3.0 — 지난번에 고른 이름을 그대로 세워 둔다. 없는 이름이면 조용히 빈칸 */
+(function(){ const el=document.getElementById("askwho"), w=getWho();
+  if(w && Array.prototype.some.call(el.options,o=>o.value===w||o.text===w)) el.value=w; })();
+document.getElementById("askbtn").addEventListener("click", async ()=>{
+  const who = document.getElementById("askwho").value.trim();
+  const q   = document.getElementById("askq").value.trim();
+  const el  = document.getElementById("askout");
+  if(!who){ el.className="out bad"; el.textContent="이름을 고르십시오."; return; }
+  if(!q){   el.className="out bad"; el.textContent="물으실 내용을 적어 주십시오."; return; }
+  saveWho(who);
+  el.className="out busy"; el.textContent="보내는 중…";
+  try{
+    await call("dayAsk", {who:who, q:q});
+    el.className="out ok";
+    el.textContent="✅ 남겼습니다. 답은 바로 아래에 뜹니다 — 다음 점검 때입니다. ("+nowHM()+")";
+    document.getElementById("askq").value="";
+  }catch(e){
+    el.className="out bad"; el.textContent="⛔ "+e.message+" ("+nowHM()+")";
+  }
+});
+
+document.getElementById("gbtn").addEventListener("click", enter);
+document.getElementById("gcode").addEventListener("keydown", e=>{ if(e.key==="Enter") enter(); });
+async function enter(){
+  const v=document.getElementById("gcode").value.trim();
+  if(!v){ document.getElementById("gmsg").textContent="접속코드를 넣어 주세요"; return; }
+  saveCode(v); document.getElementById("gmsg").textContent="확인하는 중…";
+  try{ const st=await call("dayGet"); hideGate(); document.getElementById("gcode").value=""; paint(st); erpPoll(ERP_STEP, true); }
+  catch(e){ if(!isCodeError(e.message)) document.getElementById("gmsg").textContent=e.message; }
+}
+
+/* ═══ 8. 시작 ═══ */
+(async ()=>{
+  render();
+  if(!getCode()){ showGate(""); return; }
+  try{ const st=await call("dayGet"); hideGate(); paint(st); erpPoll(ERP_STEP, true); }   /* ★v3.23 — 열 때 잠금을 다시 본다 */
+  catch(e){ if(!isCodeError(e.message)) top_("⛔ "+e.message,"bad"); }
+})();
+setInterval(render, 60000);
+</script>
+</body></html>
