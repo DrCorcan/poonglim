@@ -7,6 +7,10 @@
 <meta http-equiv="Pragma" content="no-cache">
 <title>풍림전자 하루 노선도</title>
 <!--
+  operations/daily.html   v3.28   (2026-12-19)
+  ★v3.28 — 사은품 지급 판 링크 한 줄 (대표님 12/19 «올려줘» · 화면만 · 서버 무변경 · 새 역 없음)
+             매일 오전 수금등록 뒤 한 번 · 시트 «사은품 지급 — 풍림» (공유한 사람만 열린다)
+             되돌리기 = daily_v3.27.html (화면 한 곳)
   operations/daily.html   v3.27   (2026-12-05)
   ★v3.27 — 고장 수리 둘 (화면만 · 서버 무변경 · 새 기능 없음)
              ① 693 — 공유PC 감시 줄 «2026-12-05 8:49:55» (오전 한 자리 시)를 못 읽어 ②③ 이 20분 잠기던 것 → 시를 1~2자리로 읽는다 (erpFresh · erpAfterPress)
@@ -419,7 +423,7 @@ button.op[disabled],button.op.pressed[disabled],button.op.read.pressed[disabled]
 <div class="wrap">
   <header class="mast">
     <h1>하루 노선도</h1>
-    <span class="today" style="opacity:.55">v3.27</span>
+    <span class="today" style="opacity:.55">v3.28</span>
     <span class="today" id="today">—</span>
     <div class="tools">
       <button id="btnReload">새로고침</button>
@@ -432,6 +436,12 @@ button.op[disabled],button.op.pressed[disabled],button.op.read.pressed[disabled]
   <div class="watch" id="watch" style="display:none">
     <span class="wk">자동 점검</span>
     <p class="wv" id="watchv"></p>
+  </div>
+
+  <!-- ★v3.28 — 사은품 지급 판 (12/19) · 서버와 무관한 링크 한 줄 -->
+  <div class="watch" id="gift">
+    <span class="wk">사은품</span>
+    <p class="wv">매일 오전 <b>수금등록 뒤 한 번</b> — 「★ 오늘 보낼 것」 줄을 택배로 보내고 발송일 · 송장을 적습니다. 「반납 요청」 줄이 있으면 고객께 안내합니다. <a href="https://docs.google.com/spreadsheets/d/1wtfN2NFgk78ls0R6s71wePucPqz-jy_OXZEQvbxCUVU/edit" target="_blank" rel="noopener">▶ 사은품 지급 판 열기</a></p>
   </div>
 
   <!-- ★v3.21 — order 메일 배너는 뺐다. 중계는 메일 노선도(orders.html)에서만 -->
