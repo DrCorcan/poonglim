@@ -5,8 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
-<title>order 메일 수주 노선</title>
+<title>메일 수주 노선도</title>
 <!--
+  operations/orders.html   v1.7   (2026-12-22)
+  v1.7 — 대표님 12/22: 아래쪽 노선(역 · [했습니다] · 지금 할 일)을 뺐다. 사방넷 올리기는 Claude 예약이 하므로 현황표만 보여 준다. 「이상 · 막힌 것」 을 맨 위로 · 「단가 요청」 시트 링크 (링크만 · 공유받은 사람만 열림). 되돌리기 = v1.5
   operations/orders.html   v1.5   (2026-11-20)
   v1.5 — 대표님 11/20: 「딤채 현황판」 에 풍림몰 거래처 에스엘컴퍼니 판 링크 (통일 다음). 링크만 · 시트는 공유받은 사람만 열림. 되돌리기 = 에스엘 a 한 줄 지우기
   operations/orders.html   v1.4   (2026-11-17)
@@ -65,6 +67,9 @@ body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
 .tools{display:flex;gap:6px;flex-wrap:wrap;width:100%;margin-top:4px;align-items:center}
 .tools .dimchae{display:inline-flex;gap:4px;flex-wrap:wrap;align-items:center;font-size:.8rem;color:var(--ink-3)}
 .tools button,.tools a{font-family:var(--sans);font-size:.76rem;cursor:pointer;background:var(--surface);border:1px solid var(--line-2);color:var(--ink-2);border-radius:3px;padding:4px 9px;text-decoration:none}
+.tools a.ask1,.relay a.ask1{font-weight:700;color:var(--sil);background:var(--sil-bg);border:1px solid var(--sil)}
+.relay a.ask1{display:inline-block;font-size:.76rem;border-radius:3px;padding:1px 8px;margin-left:6px;text-decoration:none;white-space:nowrap}
+.relay .old{margin:0 0 12px;padding:8px 12px;border-left:3px solid var(--sil);background:var(--sil-bg);font-size:.84rem}
 .tools button:hover,.tools a:hover{background:var(--surface-2)}
 
 .banner{margin-top:16px;border:1px solid var(--line);border-left:4px solid var(--done);border-radius:0 4px 4px 0;background:var(--done-bg);padding:12px 18px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
@@ -72,52 +77,9 @@ body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--sans);
 .banner .wk{font-family:var(--mono);font-size:.68rem;letter-spacing:.13em;color:var(--ink-3);white-space:nowrap}
 .banner .wv{font-size:.95rem;font-weight:700;line-height:1.5;margin:0;white-space:pre-wrap;word-break:break-word}
 
-.next{margin-top:18px;border:1px solid var(--line);border-left:4px solid var(--warn);border-radius:0 4px 4px 0;background:var(--surface);padding:14px 18px}
-.next .k{font-family:var(--mono);font-size:.68rem;letter-spacing:.13em;color:var(--ink-3);margin:0 0 4px}
-.next .v{font-size:1.08rem;font-weight:700;margin:0;line-height:1.4}
-.next .d{margin:4px 0 0;font-size:.86rem;color:var(--ink-2)}
-.next.allclear{border-left-color:var(--done)}
-
-.folder{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:.86rem}
-.folder a{font-weight:700;color:var(--ceo);background:var(--ceo-bg);border:1px solid var(--ceo);border-radius:3px;padding:6px 12px;text-decoration:none}
-.folder a:hover{filter:brightness(.97)}
-.folder span{color:var(--ink-3);font-size:.8rem}
-
-.linebox{margin-top:26px}
-.st{display:grid;grid-template-columns:62px 30px 1fr;align-items:start}
-.st .tm{font-family:var(--mono);font-size:.78rem;font-weight:600;color:var(--ink-3);padding:15px 8px 0 0;text-align:right;font-variant-numeric:tabular-nums;line-height:1.35}
-.track{position:relative;align-self:stretch;min-height:50px}
-.track::before{content:"";position:absolute;left:50%;top:0;bottom:0;width:6px;transform:translateX(-50%);background:var(--auto-soft)}
-.st:first-child .track::before{top:22px}
-.st:last-child .track::before{bottom:calc(100% - 22px)}
-.node{position:absolute;left:50%;top:22px;transform:translate(-50%,-50%);width:15px;height:15px;border-radius:50%;background:var(--ground);border:3px solid var(--auto);z-index:1}
-.st.person .node{width:19px;height:19px;border-width:4px;border-color:var(--sil)}
-.st.done .node{background:var(--done);border-color:var(--done)}
-.body{padding:10px 0 14px 14px;min-width:0}
-.ttl{margin:0;font-size:.97rem;font-weight:500;line-height:1.45}
-.st.person .ttl{font-weight:700}
-.st.done .body{border-left:3px solid var(--done);padding-left:11px;background:var(--done-bg)}
-.st.done .ttl{color:var(--done)}
-.tag{display:inline-block;font-family:var(--mono);font-size:.63rem;font-weight:600;letter-spacing:.06em;padding:2px 6px;border-radius:2px;margin-right:7px;vertical-align:2px}
-.tag.a{background:var(--surface-2);color:var(--ink-3)}
-.tag.s{background:var(--sil-bg);color:var(--sil)}
-.tag.c{background:var(--ceo-bg);color:var(--ceo)}
-.dsc{margin:5px 0 0;font-size:.84rem;color:var(--ink-2);line-height:1.6}
-.wn{margin:6px 0 0;font-size:.82rem;color:var(--warn);border-left:2px solid var(--warn);padding-left:10px;line-height:1.55}
-.act{margin-top:9px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-button.do{font-family:var(--sans);font-size:.86rem;font-weight:700;cursor:pointer;border:1.5px solid var(--sil);color:var(--sil);background:var(--surface);border-radius:3px;padding:7px 15px;line-height:1.2}
-button.do:hover{background:var(--sil-bg)}
-button.do[disabled]{opacity:.45;cursor:not-allowed}
-.stamp{font-family:var(--mono);font-size:.81rem;color:var(--done);font-weight:600}
-button.undo{font-family:var(--sans);font-size:.78rem;cursor:pointer;background:none;border:none;color:var(--ink-3);text-decoration:underline;padding:2px 0}
 .out{margin-top:12px;font-size:.83rem;border-radius:3px;padding:8px 10px;display:none;white-space:pre-wrap;word-break:break-all}
 .out.bad{display:block;background:var(--warn-bg);border:1px solid #fecaca;color:var(--warn)}
 
-.jd{margin-top:30px;display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
-.jd div{background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:11px 13px}
-.jd b{font-family:var(--mono);font-size:1rem}
-.jd .o b{color:var(--done)} .jd .t b{color:var(--sil)} .jd .x b{color:var(--warn)}
-.jd p{margin:3px 0 0;font-size:.82rem;color:var(--ink-2)}
 .foot{margin-top:36px;border-top:1px solid var(--line);padding-top:14px;font-size:.8rem;color:var(--ink-3);line-height:1.7}
 .foot b{color:var(--ink-2)}
 
@@ -129,7 +91,7 @@ button.undo{font-family:var(--sans);font-size:.78rem;cursor:pointer;background:n
 #gate button{width:100%;margin-top:12px;padding:12px;background:#1d4ed8;border:1px solid #1d4ed8;color:#fff;font-weight:700;font-size:1rem;border-radius:4px;cursor:pointer;font-family:var(--sans)}
 #gmsg{min-height:20px;margin-top:10px;font-size:.82rem;color:#fca5a5}
 button:focus-visible,a:focus-visible{outline:2px solid var(--ceo);outline-offset:2px}
-@media (max-width:560px){ .st{grid-template-columns:48px 26px 1fr} .st .tm{font-size:.72rem;padding-right:6px} .body{padding-left:11px} .today{margin-left:0} }
+@media (max-width:560px){ .today{margin-left:0} }
 
 /* v0.3 물어보기 — daily.html v3.0 과 같은 모양 · 같은 서버(dayAsk) */
 .ask{margin-top:30px;border:1px solid var(--line);border-radius:4px;background:var(--surface);padding:14px 18px}
@@ -195,12 +157,14 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ceo);outline-offset
 
 <div class="wrap">
   <header class="mast">
-    <h1>order 메일 수주 노선</h1>
-    <span class="today" style="opacity:.55">v1.3</span>
+    <h1>메일 수주 노선도</h1>
+    <span class="today" style="opacity:.55">v1.7</span>
     <span class="today" id="today">—</span>
     <div class="tools">
       <button id="btnReload" type="button">새로고침</button>
-      <a href="https://ops.corcan.co.kr/operations/daily.html">◀ 하루 노선도</a>
+      <a href="https://ops.corcan.co.kr/">◀ 업무포털</a>
+      <a href="https://ops.corcan.co.kr/operations/daily.html">하루 노선도</a>
+      <a class="ask1" href="https://docs.google.com/spreadsheets/d/1hgb5xlwxTqTMRvPFt64ikqEzPcopE6WqYD2H-0KWviA/edit" target="_blank" rel="noopener">단가 요청 ↗</a>
       <span class="dimchae">딤채 현황판
         <a href="https://docs.google.com/spreadsheets/d/1k3JnmZwktYufb9dahJftnPsnIGTsM6ElB8ofwq5wPLA/edit" target="_blank" rel="noopener">풍림 ↗</a>
         <a href="https://docs.google.com/spreadsheets/d/1Ct_E-myieMbQfJslU4Di0-BBeUTm1951R6YJ-MytN6c/edit" target="_blank" rel="noopener">심쿵 ↗</a>
@@ -227,22 +191,7 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ceo);outline-offset
   <!-- v0.6 오늘 중계 (서버가 order.today 를 줄 때만) -->
   <section class="relay" id="relay" hidden></section>
 
-  <div class="next" id="next">
-    <p class="k">지금 할 일</p>
-    <p class="v" id="nextv">불러오는 중…</p>
-    <p class="d" id="nextd"></p>
-  </div>
-
-
   <div class="out" id="topOut"></div>
-  <div class="linebox" id="linebox"></div>
-
-  <div class="jd">
-    <div class="o"><b>O 통과</b><p>폴더에 있는 파일 = 올려도 되는 파일입니다.</p></div>
-    <div class="t"><b>△ 확인 후 통과</b><p>「오늘 중계」 표의 「확인할 것」 하나만 보고 올립니다 (예: PFW-901 트레이 동봉 요청 없는지).</p></div>
-    <div class="x"><b>X 막힘</b><p>폴더에 들어가지 않습니다. 「이상」 표에 거래처 · 이유 · 볼 곳이 뜹니다 — 대표님께.</p></div>
-  </div>
-
   <!-- v1.4 2026-11-17 물어보기 숨김 (대표님 · 직원 물음 답하기 끝) · 되돌리기 = 아래 style 지우기 -->
   <div class="ask" style="display:none">
     <h2>Claude 에게 물어보기</h2>
@@ -267,10 +216,9 @@ button:focus-visible,a:focus-visible{outline:2px solid var(--ceo);outline-offset
   </div>
 
   <footer class="foot">
-    <p><b>메일함은 읽기만 합니다.</b> 읽음 표시도 바꾸지 않습니다. 발주 메일을 확인하러 들어가 열어 보시는 것은 괜찮습니다.</p>
-    <p><b>사람이 볼 것</b> — 아이티프렌즈 법인 · 처음 보는 더진 담당자, 엑셀 없는 본문 발주, 「취소」 메일, CS 메일은 기계가 바꾸지 않습니다. 예전처럼 사람이 처리합니다. (서울의봄 · 티케이커머스처럼 메일 속 링크로 받는 발주와 국민클럽은 저절로 받습니다.)</p>
-    <p><b>막히면</b> — 무엇을 보셨는지와 화면에 뜬 글을 그대로 대표님께 알려 주십시오.</p>
-    <p>여기서 누른 [했습니다] (1차 · 2차 · 늦은 것) 는 <b>이 화면의 기록</b>입니다. 세 번 다 올린 뒤 <b>하루 노선도</b>의 「order 발주서」 역에서 한 번 더 [했습니다] 를 누르십시오.</p>
+    <p><b>사방넷 올리기와 확정은 자동입니다</b> (평일 10:30 · 11:30 · 12:45 · 13:30 · 14:50). 올릴것 폴더의 파일을 <b>손으로 올리지 마십시오.</b> 두 번 올라갑니다.</p>
+    <p><b>단가 때문에 막히면</b> 위의 「단가 요청」 시트에서 영업이 답합니다. 그 밖에 막힌 것은 화면에 뜬 글을 그대로 대표님께 알려 주십시오.</p>
+    <p><b>O</b> 통과 · <b>△</b> 올리고 「확인할 것」만 봄 · <b>X 막힘</b> 사방넷에 올라가지 않음</p>
   </footer>
 </div>
 
@@ -280,30 +228,8 @@ const API = 'https://script.google.com/macros/s/'
           + '/exec';
 const CODE_KEY = 'poonglim_sales_code';   /* daily.html 과 같은 키 — 한 번 넣으면 둘 다 열린다 */
 
-const STEPS = [
-  {id:"oy", t:"전날", who:"a", title:"어제 늦게 온 발주는 오늘 폴더에 이미 있다",
-   d:"어제 15:30 뒤에 온 발주 메일은 어제 15:50 회차가 <b>올릴것 ▸ 오늘 날짜</b> 폴더에 미리 넣어 두었고, 그보다 늦게 온 것은 오늘 11:30 회차가 같이 처리합니다. 12:05 에 다른 파일과 같이 올립니다. <b>손으로 따로 올리지 마십시오</b> — 두 번 올라갑니다."},
-  {id:"o01", t:"11:30", who:"a", title:"그때까지 온 발주서가 사방넷 입력본으로 저절로 만들어진다",
-   d:"<b>몇 분 안에</b> 올릴것 폴더에 파일이 생깁니다. 폴더에는 <b>올려도 되는 파일(O · △)만</b> 들어갑니다.<br>그 뒤 <b>11:45 · 12:03 · 12:40 · 12:50 · 13:30 · 14:00 · 14:30 · 15:00 · 15:30</b> 에 <b>새로 온 것만</b> 더해집니다. 오후에 온 메일도 똑같이 저절로 생깁니다.<br>파일 이름 앞의 시각 = <b>메일이 온 시각</b>입니다 (예: 20261014_<b>1315</b>_더위즈 = 13:15 에 온 메일)."},
-  {id:"o02", t:"12:05", who:"s", person:true, title:"1차 — 올릴것의 파일을 사방넷에 올린다",
-   d:"📍 G드라이브 ▸ order메일_검토 ▸ 올릴것 ▸ 오늘 날짜<br>파일이 보이면 <b>바로</b> 올리십시오. 기다릴 것 없습니다. 「오늘 중계」 표에 <b>△</b> 가 있으면 그 줄의 「확인할 것」 하나만 보고 올립니다. <b>이상</b> 표에 「남음」이 있는 거래처는 올리지 마십시오."
-},
-  {id:"c1", t:"12:45", who:"c", title:"Claude 점검 — 문제가 있으면 맨 위 배너에",
-   d:"막힘이 남아 있으면 「13:00 마감 전 — 올리지 말 것」이 배너에 뜹니다. 없으면 아무것도 뜨지 않습니다."},
-  {id:"o03", t:"12:58", who:"s", person:true, title:"2차 — 새로 생긴 파일을 사방넷에 올린다",
-   d:"1차 뒤에 <b>새로 생긴 파일만</b> 올립니다 (12:40 · 12:50 회차). 없으면 그냥 [했습니다].",
-   warn:"13:00 사방넷 수집 — 그날 NY 주문서 · 윈세이·스타리온·캐리어 발주 · 영업 마감. 이 뒤에 온 메일은 아래 15:35 에 올립니다."},
-  {id:"oa", t:"13:30~", who:"a", title:"오후에 온 메일도 저절로 올릴것에 생긴다 — 따로 할 일 없음",
-   d:"<b>13:30 · 14:00 · 14:30 · 15:00 · 15:30</b> 에 그 사이 온 발주 메일을 바꿔 <b>올릴것 ▸ 오늘 날짜</b> 폴더에 넣습니다.<br>메일이 올 때마다 손으로 처리하지 마시고, <b>15:35 에 한꺼번에</b> 올리시면 됩니다."},
-  {id:"o04", t:"15:35", who:"s", person:true, title:"오후분 — 12:58 뒤에 생긴 파일을 사방넷에 올린다",
-   d:"📍 G드라이브 ▸ order메일_검토 ▸ 올릴것 ▸ 오늘 날짜<br>12:58 에 올린 뒤 <b>새로 생긴 파일만</b> 올립니다 — 파일 이름 앞 시각이 <b>12:50 뒤</b>인 것. 없으면 그냥 [했습니다].",
-   warn:"15:40 사방넷 수집 — 그날의 마지막 판. 15:30 뒤에 온 메일은 <b>내일 날짜 폴더</b>에 들어가 내일 12:05 에 올립니다."},
-  {id:"c2", t:"15:55", who:"c", title:"Claude 하루 정리",
-   d:"표를 고치면 없어질 막힘이 있으면 대표님께 수정안을 올립니다."}
-];
-const PERSON = STEPS.filter(s=>s.person);
 const DAYS = ["일","월","화","수","목","금","토"];
-let state = {}, marking = {};
+const PRICE_SHEET = "https://docs.google.com/spreadsheets/d/1hgb5xlwxTqTMRvPFt64ikqEzPcopE6WqYD2H-0KWviA/edit";
 
 function getCode(){ try{return localStorage.getItem(CODE_KEY)||"";}catch(e){return "";} }
 function saveCode(v){ try{localStorage.setItem(CODE_KEY,v);}catch(e){} }
@@ -328,44 +254,7 @@ function top_(m){ const el=document.getElementById("topOut"); el.className="out 
 function render(){
   const now=seoulNow(), weekend=now.getDay()===0||now.getDay()===6;
   document.getElementById("today").textContent=(now.getMonth()+1)+"월 "+now.getDate()+"일 ("+DAYS[now.getDay()]+") "+nowHM()+(weekend?" · 주말":"");
-  const box=document.getElementById("linebox"); box.textContent="";
-  STEPS.forEach(s=>{
-    const done=!!state[s.id];
-    const row=document.createElement("div");
-    row.className="st"+(s.person?" person":"")+(done?" done":"");
-    const tm=document.createElement("div"); tm.className="tm"; tm.textContent=s.t;
-    const tr=document.createElement("div"); tr.className="track";
-    const nd=document.createElement("span"); nd.className="node"; tr.appendChild(nd);
-    const bd=document.createElement("div"); bd.className="body";
-    const h=document.createElement("p"); h.className="ttl";
-    const tag=document.createElement("span"); tag.className="tag "+s.who;
-    tag.textContent = s.who==="a"?"자동":(s.who==="c"?"Claude":"내부 관리 직원");
-    h.appendChild(tag); h.insertAdjacentHTML("beforeend", s.title); bd.appendChild(h);
-    if(s.d){ const p=document.createElement("p"); p.className="dsc"; p.innerHTML=s.d; bd.appendChild(p); }
-    if(s.warn){ const p=document.createElement("p"); p.className="wn"; p.innerHTML=s.warn; bd.appendChild(p); }
-    if(s.person){
-      const act=document.createElement("div"); act.className="act";
-      if(done){
-        const st=document.createElement("span"); st.className="stamp"; st.textContent="✓ 마침  "+state[s.id].t; act.appendChild(st);
-        const u=document.createElement("button"); u.className="undo"; u.type="button"; u.textContent="되돌리기"; u.disabled=!!marking[s.id];
-        u.addEventListener("click",()=>mark(s,false)); act.appendChild(u);
-      }else{
-        const b=document.createElement("button"); b.className="do"; b.type="button"; b.id="do-"+s.id;
-        b.textContent=marking[s.id]?"저장 중…":"했습니다"; b.disabled=!!marking[s.id];
-        b.addEventListener("click",()=>mark(s,true)); act.appendChild(b);
-      }
-      bd.appendChild(act);
-    }
-    row.appendChild(tm); row.appendChild(tr); row.appendChild(bd); box.appendChild(row);
-  });
-  const nx=PERSON.find(s=>!state[s.id]);
-  const nbox=document.getElementById("next"), nv=document.getElementById("nextv"), nd2=document.getElementById("nextd");
-  const doneN=PERSON.filter(s=>state[s.id]).length;
-  if(weekend){ nbox.classList.add("allclear"); nv.textContent="오늘은 주말입니다"; nd2.textContent=""; }
-  else if(!nx){ nbox.classList.add("allclear"); nv.textContent="오늘 order 발주서 올리기는 다 끝났습니다"; nd2.textContent=doneN+" / "+PERSON.length+" 마침"; }
-  else{ nbox.classList.remove("allclear"); nv.innerHTML=nx.t+"  "+nx.title; nd2.textContent=doneN+" / "+PERSON.length+" 마침 · G드라이브 ▸ order메일_검토 ▸ 올릴것"; }
 }
-/* v0.6 오늘 중계 — order.today (order_run v1.4 가 드라이브 _order오늘.json 에 쓰는 것) 를 표로 */
 function el(tag, cls, txt){ const e=document.createElement(tag); if(cls) e.className=cls; if(txt!=null) e.textContent=String(txt); return e; }
 function table(heads, rows){
   const w=el("div","tw"), t=el("table"), th=el("thead"), tr=el("tr");
@@ -377,9 +266,11 @@ function pill(txt, cls){ const c=el("td"); c.appendChild(el("span","pill "+cls,t
 function renderRelay(T){
   const box=document.getElementById("relay");
   if(typeof T==="string"){ try{ T=JSON.parse(T); }catch(e){ T=null; } }
-  if(!T || !T.mail){ box.hidden=true; return; }
   box.innerHTML="";
+  if(!T || !T.mail){ box.appendChild(el("p","old","오늘 중계 자료를 받지 못했습니다. 잠시 뒤 새로고침해도 그대로면 대표님께 알려 주십시오.")); box.hidden=false; return; }
   const rh=el("p","rh"); rh.appendChild(el("b",null,"오늘 중계")); rh.appendChild(el("span",null,T.day+" "+T.at+" 현재 · 회차 "+T.rounds+"번")); box.appendChild(rh);
+  const sn=seoulNow(), today=sn.getFullYear()+"-"+pad(sn.getMonth()+1)+"-"+pad(sn.getDate());
+  if(String(T.day)!==today) box.appendChild(el("p","old","오늘 첫 회차(09:00) 전입니다. 아래는 "+T.day+" 자료입니다."));
   const m=T.mail, fixed=T.issues.length-T.open, SB=T.sabang||null;
   const tiles=el("div","tiles");
   [[m.total+"통","오늘 메일",""],[T.vendors+"곳","발주 거래처",""],[T.upload.files+"개","올릴것 (O "+T.upload.O+" · △ "+T.upload.T+")","good"],
@@ -387,6 +278,15 @@ function renderRelay(T){
    .concat(SB&&SB.found?[[SB.ok+"/"+SB.rows,"사방넷 반영 ("+SB.at+" 수집)"+((SB.amt||[]).length?" · 금액다름 "+SB.amt.length:""), (SB.missing.length||SB.diff.length||(SB.amt||[]).length)?"bad":"good"]]:[])
    .forEach(([n,l,c])=>{ const t=el("div","tile "+c); t.appendChild(el("div","n",n)); t.appendChild(el("div","l",l)); tiles.appendChild(t); });
   box.appendChild(tiles);
+  /* v1.7 이상 · 막힌 것 — 맨 위 · 남은 것 먼저 · 단가 때문이면 «단가 요청» 링크 */
+  const h2=el("h3",null,"이상 · 막힌 것 "); h2.appendChild(el("small",null,"남음 "+T.open+" · 해결 "+fixed)); box.appendChild(h2);
+  if(T.issues.length){
+    box.appendChild(table(["상태","거래처","회차","내용","할 일 · 볼 곳"], T.issues.slice().sort((a,b)=>(b.open?1:0)-(a.open?1:0)).map(i=>{
+      const r=el("tr"); r.appendChild(pill(i.open?"남음":"해결", i.open?"x":"ok")); r.appendChild(td(i.vendor,"v"));
+      r.appendChild(td(i.round,"t")); r.appendChild(td(i.what)); const w=td(i.todo+" · "+i.where);
+      if(i.open && /단가/.test(String(i.what))){ const a=el("a","ask1","단가 요청 ↗"); a.href=PRICE_SHEET; a.target="_blank"; a.rel="noopener"; w.appendChild(a); }
+      r.appendChild(w); return r; })));
+  } else box.appendChild(el("p","none","없음"));
   /* 통과 · 올릴것 — 가나다순 */
   const h1=el("h3",null,"통과 · 올릴것 "); h1.appendChild(el("small",null,"가나다순 · "+T.passed.length+"곳 · "+T.folder)); box.appendChild(h1);
   if(T.passed.length){
@@ -401,7 +301,7 @@ function renderRelay(T){
     const hs=el("h3",null,"사방넷 반영 "); hs.appendChild(el("small",null,SB.at+" 수집 파일과 대조 · 올릴것 "+SB.rows+"줄 중 "+SB.ok+"줄 들어감")); box.appendChild(hs);
     const ul=el("ul","sbl"); const li=(t,c)=>ul.appendChild(el("li",c||null,t));
     const g={}; SB.missing.forEach(x=>{ const v=g[x.vendor]||(g[x.vendor]={n:0,m:{}}); v.n++; v.m[x.model]=(v.m[x.model]||0)+(parseInt(x.qty)||0); });
-    Object.keys(g).sort().forEach(v=>li("⛔ 빠짐 · "+v+" "+g[v].n+"줄 ("+Object.entries(g[v].m).map(([k,q])=>k+" "+q+"개").join(" · ")+") → 다음 판(15:35)에 그 파일을 올리세요","x"));
+    Object.keys(g).sort().forEach(v=>li("⛔ 빠짐 · "+v+" "+g[v].n+"줄 ("+Object.entries(g[v].m).map(([k,q])=>k+" "+q+"개").join(" · ")+") → 손으로 올리지 말고 대표님께","x"));
     SB.diff.forEach(x=>li("⚠ 수량 다름 · "+x.vendor+" · "+x.model+" 올릴것 "+x.qty+" / 사방넷 "+x.sb_qty,"x"));
     (SB.amt||[]).forEach(x=>li("⚠ 금액 다름 · "+x.vendor+(x.hand?" (손입력)":"")+" · "+x.model+" "+x.qty+"개 · "+x.what+" → 사방넷에서 고치세요","x"));
     SB.dup.forEach(x=>li("⚠ 두 번 올라감 의심 · "+x.vendor+" · "+x.model+" ("+x.n+"줄)","x"));
@@ -431,13 +331,6 @@ function renderRelay(T){
       r.appendChild(td(i+1,"num")); r.appendChild(td((x.day&&RP.day&&x.day!==RP.day?x.day.slice(4,6)+"/"+x.day.slice(6)+" ":"")+(x.time||""),"t"));
       r.appendChild(td(x.vendor+(x.mails>1?" ("+x.mails+"통)":""),"v")); r.appendChild(pill(t,c)); r.appendChild(td(todo)); return r; })));
   }
-  /* 이상 — 가나다순 */
-  const h2=el("h3",null,"이상 "); h2.appendChild(el("small",null,"가나다순 · 남음 "+T.open+" · 해결 "+fixed)); box.appendChild(h2);
-  if(T.issues.length){
-    box.appendChild(table(["상태","거래처","회차","내용","할 일 · 볼 곳"], T.issues.map(i=>{
-      const r=el("tr"); r.appendChild(pill(i.open?"남음":"해결", i.open?"x":"ok")); r.appendChild(td(i.vendor,"v"));
-      r.appendChild(td(i.round,"t")); r.appendChild(td(i.what)); r.appendChild(td(i.todo+" · "+i.where)); return r; })));
-  } else box.appendChild(el("p","none","없음"));
   /* CS — 따로 (참고) */
   const h3=el("h3",null,"CS "); h3.appendChild(el("small",null,"참고 · 발주 아님 · 사방넷에 올리지 않음 · order@ 웹메일에서 처리")); box.appendChild(h3);
   if(T.cs.length){
@@ -454,7 +347,6 @@ function renderRelay(T){
 }
 
 function paint(st){
-  state = st.steps || {};
   /* v0.2 — order 칸이 없는 응답(daySet 등)이 오면 배너를 그대로 둔다 (노선도 v3.12 와 같이) */
   if("order" in st){
   const o = st.order || null, b=document.getElementById("banner"), bv=document.getElementById("bannerv");
@@ -486,16 +378,6 @@ function paint(st){
   render();
 }
 async function load(){ try{ paint(await call("dayGet")); } catch(e){ if(!isCodeError(e.message)) top_("⛔ "+e.message); } }
-async function mark(s,on){
-  if(marking[s.id]) return;
-  marking[s.id]=1;
-  const prev=state[s.id];
-  if(on) state[s.id]={t:nowHM()}; else delete state[s.id];
-  render();
-  try{ paint(await call("daySet",{step:s.id, on:on?"1":"0", note:s.t+" order "+s.title.replace(/<[^>]*>/g,"")})); }
-  catch(e){ if(prev) state[s.id]=prev; else delete state[s.id]; top_("저장하지 못했습니다 — "+e.message); }
-  finally{ delete marking[s.id]; render(); }
-}
 const WHO_KEY='poonglim_ask_who';   /* daily.html 과 같은 키 — 고른 이름을 기억 */
 (function(){ try{ const el=document.getElementById("askwho"), w=localStorage.getItem(WHO_KEY)||"";
   if(w && Array.prototype.some.call(el.options,o=>o.value===w||o.text===w)) el.value=w; }catch(e){} })();
