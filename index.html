@@ -227,12 +227,20 @@ footer{
     opacity:1;
     transform:scale(1.06);
 }
+/* 노선도 두 개를 나란히 — 사무(하루) · 메일(수주) · 대표님 2026-12-22 · 되돌리기 = .daily-row 와 .mail 카드 지우기 */
+.daily-row{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:22px; }
+.daily-row .daily-banner{ margin-bottom:0; }
+.daily-banner.mail{ border-left-color:var(--navy); }
+.daily-banner.mail .db-icon{ background:var(--navy-tint); }
+.daily-banner.mail .db-go{ background:var(--navy); }
+@media (max-width:800px){ .daily-row{ grid-template-columns:1fr; } }
 </style>
 </head>
 <body>
 <div class="container">
 <h1>풍림전자 업무포털</h1>
 <p class="subtitle">POONGLIM OPERATIONS PORTAL</p>
+<div class="daily-row">
 <a class="daily-banner" href="operations/daily.html">
   <span class="db-icon">🗓️</span>
   <span class="db-text">
@@ -241,6 +249,15 @@ footer{
   </span>
   <span class="db-go">열기 →</span>
 </a>
+<a class="daily-banner mail" href="operations/orders.html">
+  <span class="db-icon">📨</span>
+  <span class="db-text">
+    <b>메일 수주 노선도</b>
+    <span>발주 메일이 잘 들어갔는지 · 막힌 것이 있는지</span>
+  </span>
+  <span class="db-go">열기 →</span>
+</a>
+</div>
 
 <div class="section-label">매입 · 매출 · A/S — 사업 현황 한눈에 보기</div>
 <div class="card-grid">
